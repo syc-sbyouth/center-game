@@ -144,7 +144,7 @@
 <body>
 <div id="app"></div>
 <div id="labels"></div>
-<div id="title" class="card"><b>서울청년센터 성북</b><span id="floorName">1층 · v112</span></div>
+<div id="title" class="card"><b>서울청년센터 성북</b><span id="floorName">1층 · v114</span></div>
 <div id="btns">
   <button id="bShot">📷 사진</button>
   <button id="bEnv">🌤 계절·시간</button>
@@ -1354,7 +1354,7 @@ floorPoly([[0, 0], [5.6, 0], [5.6, 4.8], [0, 4.8]], '#cfcac0');   // 테라조 �
     box(0.008, 0.5, 0.004, '#141416', 0, 0.52, -0.204, P(0));
     addCircle(x, z, 0.34);
   }
-  [1.65, 2.65].forEach(x => { counselChair(x, TZ - 0.72, 0); counselChair(x, TZ + 0.72, Math.PI); });
+  [1.65, 2.65].forEach(x => { counselChair(x, TZ - 0.98, 0); counselChair(x, TZ + 0.98, Math.PI); });   // 남북 줄이기(0.75배) 뒤에도 팔걸이가 테이블과 안 겹치게
 }
 // 화상면접실 1·2
 const IM = mapZ(7.8) / 2;   // 두 면접실 사이 벽 (둘이 같은 크기)
@@ -1460,7 +1460,8 @@ RAWZ = true;
 { const s = mapZ(7.8) - 0.125, w0 = mapZ(5.0), w1 = mapZ(6.3);   // 창문 자리는 비움
   [[4.75, 10.15, 0.14, 0], [IM - 0.2, (0.125 + IM - 0.075) / 2, 12.465, -Math.PI / 2, 'x'], [4.75, 10.15, IM - 0.085, Math.PI], [4.75, 10.15, IM + 0.085, 0],
    [w0 - IM - 0.075, (IM + 0.075 + w0) / 2, 12.465, -Math.PI / 2, 'x'], [s - w1, (w1 + s) / 2, 12.465, -Math.PI / 2, 'x']]
-    .forEach(([w, a, b, r, ax]) => ax ? plane(w, 2.6, felt, b, 1.3, a, r) : plane(w, 2.6, felt, a, 1.3, b, r)); }
+    .forEach(([w, a, b, r, ax]) => ax ? plane(w, 2.6, felt, b, 1.3, a, r) : plane(w, 2.6, felt, a, 1.3, b, r));
+  plane(w1 - w0, 0.85, felt, 12.465, 0.425, (w0 + w1) / 2, -Math.PI / 2); plane(w1 - w0, 0.3, felt, 12.465, 2.45, (w0 + w1) / 2, -Math.PI / 2); }   // 창문 아래·위도 같은 흡음 벽
 RAWZ = false;
 const INTERVIEW_INFO = { title: '화상면접 책상', text: '모니터 · 카메라 · 링라이트 · 마이크가 준비되어 있어요.\n면접 중에 나타나는 방해꾼을 치워 볼까요?', action: { label: '🎥 미니게임: 면접 방해꾼 치우기', fn: () => openInterviewGame() } };
 function interviewDesk(cx, cz, facing) {   // facing: 의자에 앉은 사람이 보는 쪽 (-1 북쪽, +1 남쪽)
@@ -1604,9 +1605,9 @@ RAWZ = true;
 solidWall(7.15, MZ, 7.15, 13.8, { color: '#d9d6cf' });
 solidWall(7.15, 13.8, 12.6, 13.8, { color: '#d9d6cf' });
 box(5.45, 0.1, 13.8 - MZ, '#d6d2ca', 9.875, 2.62, (13.8 + MZ) / 2, { r: 0 });   // 창고 지붕
-{ const a = GZinv(6.9, 3), b = GZinv(8.6, 3), c = (a + b) / 2;   // 최종 위치: 수납장 6.9~8.6m (넉넉하게), 기둥 8.9m
-  woodCabinet(6.83, c, -Math.PI / 2, b - a);
-  mailbox(6.78, c, -Math.PI / 2, 0.885);   // 4층 익명 우편함 (수납장 위)
+{ const a = GZinv(6.96, 3), b = GZinv(8.6, 3), c = (a + b) / 2;   // 최종 위치: 수납장 6.96~8.6m (넉넉하게), 기둥 8.9m — 벽 속으로 파고들지 않게
+  woodCabinet(6.71, c, -Math.PI / 2, b - a);
+  mailbox(6.66, c, -Math.PI / 2, 0.885);   // 4층 익명 우편함 (수납장 위)
   box(0.65, H, 0.5, '#cfcbc4', 6.83, 0, GZinv(8.9, 3), { collide: true, r: 0.02 });       // 콘크리트 기둥
   box(0.02, 0.08, 0.05, '#f6f6f4', 6.49, 1.3, GZinv(8.9, 3), { r: 0 }); }
 
@@ -2430,7 +2431,7 @@ cv.addEventListener('pointermove', e => {
   if (!drag || e.pointerId !== drag.id) return;
   yaw += (e.clientX - drag.x) * (fp ? 0.005 : -0.006);   // 1인칭은 마우스 방향 그대로 고개 돌리기
   autoYaw = null;
-  if (fp) fpPitch = Math.min(0.9, Math.max(-1.0, fpPitch + (e.clientY - drag.y) * 0.004));   // 1인칭: 마우스를 올리면 위를 봐요
+  if (fp) fpPitch = Math.min(0.9, Math.max(-1.0, fpPitch - (e.clientY - drag.y) * 0.004));   // 1인칭: 위로 끌면 위를, 아래로 끌면 아래를 봐요
   else pitch = Math.min(1.35, Math.max(0.12, pitch + (e.clientY - drag.y) * 0.004));
   drag.x = e.clientX; drag.y = e.clientY;
 });
@@ -3704,7 +3705,7 @@ function tick() {
   const df = dispFloor();
   const up = fp ? df + 1 : df;   // 1인칭에서는 위층 바닥이 천장이 되도록 한 층 더 보여요
   F2.visible = up >= 1; F3.visible = up >= 2; F4.visible = up >= 3; F5.visible = up >= 4; F6.visible = up >= 5;
-  if (floorEl.dataset.f !== String(df)) { floorEl.dataset.f = df; floorEl.textContent = (df === 5 ? '옥상' : (df + 1) + '층') + ' · v112'; }
+  if (floorEl.dataset.f !== String(df)) { floorEl.dataset.f = df; floorEl.textContent = (df === 5 ? '옥상' : (df + 1) + '층') + ' · v114'; }
   updateAutoCam(dt, df);
   // 카메라
   const p = player.position;
