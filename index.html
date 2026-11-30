@@ -145,7 +145,7 @@
 <body>
 <div id="app"></div>
 <div id="labels"></div>
-<div id="title" class="card"><b>서울청년센터 성북</b><span id="floorName">1층 · v126</span></div>
+<div id="title" class="card"><b>서울청년센터 성북</b><span id="floorName">1층 · v129</span></div>
 <div id="btns">
   <button id="bShot">📷 사진</button>
   <button id="bEnv">🌤 계절·시간</button>
@@ -575,9 +575,8 @@ function directory(here, x, z) {
     g.fillStyle = '#c9cdd2'; g.fillRect(0, 0, w, h); g.fillStyle = '#3a3f46'; g.font = '30px Jua, sans-serif'; g.textAlign = 'center';
     g.fillText('서울청년센터 성북', w / 2, 52);
     g.font = '22px Jua, sans-serif'; g.textAlign = 'left';
-    ['5  옥상라운지', '4  멀티룸', '3  종합상담실 · 화상면접실', '2  오픈라운지 · 회의실', '1  운영 사무실'].forEach((s, i) => {
-      const y = 120 + i * 40;
-      if (4 - i === here) { g.strokeStyle = '#3a3f46'; g.lineWidth = 2; g.beginPath(); g.arc(32, y - 7, 14, 0, 7); g.stroke(); }
+    ['5  브릿지룸', '4  멀티룸', '3  종합상담실 · 화상면접실', '2  오픈라운지 · 회의실', '1  운영 사무실'].forEach((s, i) => {
+      const y = 120 + i * 40;   // 층마다 같은 모양 (지금 층 동그라미 표시 없음)
       g.fillText(s, 26, y);
     });
   });
@@ -988,9 +987,17 @@ RAW = false; RAWZ = false;
 
 /* ---------- 사물함 (사무실 옆) ---------- */
 RAW = true; RAWZ = true;   // 줄어든 세로에 맞춰 직접 배치
-box(0.45, 1.9, 0.9, '#eef0ee', 6.75, 0, 12.065, { collide: true, r: 0.02 });   // 사물함 (통신실 문과 조금 띄움)
-box(0.01, 1.8, 0.012, '#9aa0a6', 6.525, 0.05, 12.065, { r: 0 });
-box(0.02, 0.18, 0.04, '#b7bcc2', 6.52, 0.8, 12.145, { r: 0.005 }); box(0.02, 0.06, 0.1, '#b7bcc2', 6.52, 1.1, 12.165, { r: 0.005 });
+{ // 사물함 (통신실 문과 조금 띄움) — 문 두 짝·손잡이·환기구까지 한 덩어리로 (건물 줄일 때 같이 움직이게)
+  const g = grp(6.75, 12.065); g.userData.rigid = true; const P = r => ({ parent: g, r });
+  box(0.45, 1.9, 0.9, '#eef0ee', 0, 0, 0, P(0.02)); addBoxCollider(6.75, 12.065, 0.45, 0.9);
+  box(0.012, 1.8, 0.012, '#8f959b', -0.231, 0.05, 0, P(0));                                   // 가운데 문 틈
+  [-1, 1].forEach(k => {
+    box(0.02, 0.2, 0.035, '#9aa0a6', -0.235, 0.85, k * 0.07, P(0.005));                     // 손잡이
+    box(0.02, 0.07, 0.11, '#b7bcc2', -0.235, 1.15, k * 0.2, P(0.005));                      // 이름표 꽂이
+    for (let i = 0; i < 4; i++) box(0.008, 0.012, 0.22, '#c3c8cd', -0.229, 1.55 + i * 0.04, k * 0.2, P(0));   // 환기구
+  });
+  box(0.012, 0.012, 0.9, '#c3c8cd', -0.229, 0.12, 0, P(0)); box(0.47, 0.03, 0.92, '#dfe2e2', 0, 1.9, 0, P(0.01));   // 아래 줄 · 윗판
+}
 
 /* ---------- 통신실 문 ---------- */
 box(0.05, 2.15, 0.8, '#8b4a2b', 6.95, 0, 13.45, { r: 0.01 });
@@ -1107,12 +1114,12 @@ ZOFF = 2.2;   // 화장실 문·포스터·카트를 블록과 함께 옮김
 // 화장실 문
 function wcDoor(z, text, color, door = '#8b4a2b') {
   box(0.05, 2.15, 0.9, door, 3.75, 0, z, { r: 0.01 });
-  box(0.03, 0.03, 0.16, '#c7ccd1', 3.79, 1.0, z - 0.3, { r: 0.005 });
+  box(0.03, 0.03, 0.16, '#c7ccd1', 3.81, 1.0, z - 0.3, { r: 0.005 });
   const t = canvasTex(256, 96, (g, w, h) => {
     g.fillStyle = '#f6f3ec'; g.fillRect(0, 0, w, h); g.fillStyle = color; g.beginPath(); g.arc(44, 48, 26, 0, 7); g.fill();
     g.fillStyle = '#3a3330'; g.font = '38px Jua, sans-serif'; g.textBaseline = 'middle'; g.fillText(text, 84, 50);
   });
-  plane(0.42, 0.16, new THREE.MeshStandardMaterial({ map: t }), 3.78, 1.65, z, Math.PI / 2);
+  plane(0.42, 0.16, new THREE.MeshStandardMaterial({ map: t }), 3.82, 1.65, z, Math.PI / 2);   // 가로 줄이기 뒤에도 문 앞면보다 앞에 보이게
 }
 // 화장실 줄 (사진대로, 최종 위치 m): 담요 카트 4.65 · 포스터 · [화장실 통로 5.9~7.3: 북쪽 벽 남자, 남쪽 벽 여자, 끝에 나무 문] · 안심화장실 표지 · 온도조절기 · 책자 거치대 8.15 · 쓰레기 수납장+우편함 9.05 · 분리수거 3단 9.75 · 화분 10.15
 const WCZ = { cart: 5.35, a0: 5.9, a1: 7.3, safe: 7.62, stand: 8.1, cab: 9.0, bin: 9.68, plant: 10.32 };
@@ -1121,8 +1128,8 @@ const WCZ = { cart: 5.35, a0: 5.9, a1: 7.3, safe: 7.62, stand: 8.1, cab: 9.0, bi
   [[WCZ.a0 + 0.14, 0, '남자 화장실', '#6fa8dc'], [WCZ.a1 - 0.14, Math.PI, '여자 화장실', '#f08fa8']].forEach(([z, ry, text, col]) => {   // 통로 양옆 회색 문
     const zz = zf(z), sg = ry ? -1 : 1;
     box(0.9, 2.15, 0.05, '#8f99a3', 2.9, 0, zz + sg * 0.03, { r: 0.01 });   // 벽 면에서 살짝 띄운 문 (겹쳐 깜빡이지 않게)
-    box(0.16, 0.03, 0.03, '#c7ccd1', 3.2, 1.0, zz + sg * 0.075, { r: 0.005 });
-    plane(0.42, 0.16, new THREE.MeshStandardMaterial({ map: doorTex(text, col) }), 2.9, 1.65, zz + sg * 0.06, ry);
+    box(0.16, 0.03, 0.03, '#c7ccd1', 3.2, 1.0, zz + sg * 0.085, { r: 0.005 });
+    plane(0.42, 0.16, new THREE.MeshStandardMaterial({ map: doorTex(text, col) }), 2.9, 1.65, zz + sg * 0.08, ry);
   });
   { const zc = zf((WCZ.a0 + WCZ.a1) / 2);   // 통로 끝 나무 여닫이문 (창고)
     box(0.05, 2.45, 1.1, '#9a5b2e', 2.14, 0, zc, { r: 0.01 }); box(0.06, 2.45, 0.02, '#6e3c1e', 2.15, 0, zc, { r: 0 });
@@ -1159,8 +1166,6 @@ RAWZ = true;
   box(0.03, 0.14, 0.1, '#f4f4f2', 3.74, 1.35, zf(7.62), { r: 0.01 });   // 온도 조절기
   [[8.0, 1.75, 0.3, 0.42], [8.5, 1.55, 0.36, 0.26], [8.95, 1.6, 0.3, 0.42], [9.4, 1.75, 0.4, 0.55], [9.95, 1.8, 0.45, 0.62]].forEach(([z, y, w, h]) => poster(3.74, y, zf(z), Math.PI / 2, w, h));   // 벽 포스터 (사진대로 5장)
   [[5.15, 1.7, 0.42, 0.3], [5.55, 1.6, 0.32, 0.45]].forEach(([z, y, w, h]) => poster(3.74, y, zf(z), Math.PI / 2, w, h));   // 통로 북쪽 벽 포스터 2장
-  const safe = canvasTex(256, 120, (g, w, h) => { g.fillStyle = '#f5d98a'; g.fillRect(0, 0, w, h); g.fillStyle = '#3a3330'; g.font = '40px Jua, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('안심 화장실', w / 2, 52); g.font = '20px Jua, sans-serif'; g.fillText('Safe Restroom', w / 2, 92); });
-  plane(0.46, 0.24, new THREE.MeshStandardMaterial({ map: safe }), 3.74, 2.15, zf(WCZ.safe), Math.PI / 2);
 }
 RAWZ = false;
 RAWZ = true; makeDoor(3.6, 5.5, 3.6, 6.5, { swing: 1, frame: '#3a3f46' }); RAWZ = false;     // 회의실 문
@@ -1246,7 +1251,9 @@ const CZ = 13.675 - 0.33;
 box(2.1, 0.05, 0.65, '#f6f4ef', 7.38, 0.72, CZ, { r: 0.015 });
 [[6.38, CZ - 0.25], [8.38, CZ - 0.25], [6.38, CZ + 0.25], [8.38, CZ + 0.25]].forEach(([x, z]) => box(0.04, 0.72, 0.04, '#d9d6cf', x, 0, z, { r: 0 }));
 box(0.5, 0.28, 0.42, '#f2f2f0', 6.78, 0.77, CZ + 0.05, { r: 0.03 }); box(0.5, 0.07, 0.42, '#3a3d42', 6.78, 1.05, CZ + 0.05, { r: 0.02 });
-monitor(7.73, CZ + 0.15, Math.PI, 0.025);   // 2층 컴퓨터 책상이 조금 더 높음 box(0.42, 0.02, 0.14, '#cfd2d6', 7.73, 0.77, CZ - 0.13, { r: 0.005 }); box(0.07, 0.025, 0.1, '#30343b', 7.33, 0.77, CZ - 0.13, { r: 0.01 });
+monitor(7.73, CZ + 0.15, Math.PI, 0.025);   // 2층 컴퓨터 책상이 조금 더 높음
+box(0.42, 0.022, 0.14, '#8d939a', 7.73, 0.772, CZ - 0.13, { r: 0.005 });   // 키보드
+box(0.22, 0.005, 0.2, '#3a3f46', 7.3, 0.772, CZ - 0.12, { r: 0.01 }); box(0.06, 0.03, 0.1, '#e9eaec', 7.3, 0.777, CZ - 0.12, { r: 0.025 });   // 마우스 패드 + 마우스 (앉은 사람 기준 키보드 오른쪽)
 officeChair(7.73, CZ - 0.8, 0);
 // 개수대 바 (정수기·커피머신·식기건조대·개수대)
 box(4.12, 0.9, 0.62, '#b98a5e', 10.54, 0, CZ, { r: 0.02 });
@@ -1454,8 +1461,8 @@ function accDoor(z, title, en, woman) {
     const cx = 512;
     g.beginPath(); g.arc(cx, 400, 34, 0, 7); g.stroke(); g.beginPath(); g.moveTo(cx, 450); g.lineTo(cx, 560); g.lineTo(cx + 90, 560); g.lineTo(cx + 120, 660); g.stroke();
     g.beginPath(); g.arc(cx - 10, 610, 80, 0.3, 4.6); g.stroke();
-  }), 3.79, 1.2, z, Math.PI / 2);
-  box(0.03, 0.16, 0.18, '#2b2d31', 3.74, 0.9, z - 0.85, { r: 0.01 });
+  }), 3.84, 1.2, z, Math.PI / 2);   // 문 앞면보다 확실히 앞에 (가로 줄이기 뒤 그림이 문 속에 묻히지 않게)
+  box(0.03, 0.16, 0.18, '#2b2d31', 3.81, 0.9, z - 0.85, { r: 0.01 });
 }
 RAWZ = true;
 accDoor(9.75, '남자 장애인 화장실', "Men's Accessible Restroom", false);
@@ -1736,7 +1743,6 @@ solidWall(0, BZ, 3.6, BZ, { color: '#f3f1ec' });
 solidWall(2.43, EZ0, 3.6, EZ0, { t: 0.235, color: '#cfcbc4' });
 box(3.6, 0.1, EZ0 - BZ, '#d6d2ca', 1.8, 2.62, (EZ0 + BZ) / 2, { r: 0 });
 wcDoor(12.9, '남자 화장실', '#6fa8dc', '#9aa1a8');
-plane(0.42, 0.2, new THREE.MeshStandardMaterial({ map: signTex([['안심 화장실', 40, 52], ['Safe Restroom', 20, 92]], '#f5d98a', '#3a3330', 256, 120) }), 3.74, 1.85, 12.2, Math.PI / 2);
 box(0.08, 0.36, 0.2, '#c9ccd0', 3.76, 1.05, 13.75, { r: 0.02 }); ball(0.07, '#e03b3b', 3.82, 1.45, 13.75);
 RAWZ = false;
 buildElevator();
@@ -2213,7 +2219,7 @@ try {
     const z = GZ(op.az, op.f), y0 = op.f * 2.8 - 0.05, y1 = op.f * 2.8 + 2.85;
     allMeshes.forEach(m => {
       if (inPivot(m)) return;
-      _b.makeEmpty().setFromObject(m); if (_b.max.y < y0 || _b.min.y > y1) return;
+      _b.makeEmpty().setFromObject(m); { const cy = (_b.min.y + _b.max.y) / 2; if (cy < y0 || cy > y0 + 2.75) return; }   // 그 층 물건만 (위층 벽까지 건드리지 않게)
       if (_b.max.z < z - 0.3 || _b.min.z > z + 0.3) return;
       const cx = (_b.min.x + _b.max.x) / 2, cz = (_b.min.z + _b.max.z) / 2;
       if (WALLSET.has(m)) {
@@ -2243,7 +2249,7 @@ try {
     const x = op.ax, y0 = op.f * 2.8 - 0.05, y1 = op.f * 2.8 + 2.85;
     allMeshes.forEach(m => {
       if (inPivot(m)) return;
-      _b.makeEmpty().setFromObject(m); if (_b.max.y < y0 || _b.min.y > y1) return;
+      _b.makeEmpty().setFromObject(m); { const cy = (_b.min.y + _b.max.y) / 2; if (cy < y0 || cy > y0 + 2.75) return; }   // 그 층 물건만 (위층 벽까지 건드리지 않게)
       if (_b.max.x < x - 0.3 || _b.min.x > x + 0.3) return;
       const cx = (_b.min.x + _b.max.x) / 2, cz = (_b.min.z + _b.max.z) / 2;
       if (WALLSET.has(m)) {
@@ -3778,7 +3784,7 @@ function tick() {
   const df = dispFloor();
   const up = fp ? df + 1 : df;   // 1인칭에서는 위층 바닥이 천장이 되도록 한 층 더 보여요
   F2.visible = up >= 1; F3.visible = up >= 2; F4.visible = up >= 3; F5.visible = up >= 4; F6.visible = up >= 5;
-  if (floorEl.dataset.f !== String(df)) { floorEl.dataset.f = df; floorEl.textContent = (df === 5 ? '옥상' : (df + 1) + '층') + ' · v126'; }
+  if (floorEl.dataset.f !== String(df)) { floorEl.dataset.f = df; floorEl.textContent = (df === 5 ? '옥상' : (df + 1) + '층') + ' · v129'; }
   updateAutoCam(dt, df);
   // 카메라
   const p = player.position;
