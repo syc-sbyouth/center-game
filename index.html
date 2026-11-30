@@ -144,7 +144,7 @@
 <body>
 <div id="app"></div>
 <div id="labels"></div>
-<div id="title" class="card"><b>서울청년센터 성북</b><span id="floorName">1층 · v98</span></div>
+<div id="title" class="card"><b>서울청년센터 성북</b><span id="floorName">1층 · v101</span></div>
 <div id="btns">
   <button id="bShot">📷 사진</button>
   <button id="bEnv">🌤 계절·시간</button>
@@ -1625,7 +1625,7 @@ solidWall(12.6, 19.5, 0, 19.5, { color: '#e7e2da', windows: [[7.3, 8.7, 1.25, 2.
 RAWZ = true;
 floorPoly([[0, 0], [12.6, 0], [12.6, BZ], [0, BZ]], '#e8e1d4');
 // 브릿지룸 유리 입구 + 남자 화장실 + 복도
-glassWall(3.6, BZ, 6.5, BZ, { frame: '#8c939b', step: 1.0, doors: [[1.0, 2.0]] });
+glassWall(3.73, BZ, 6.37, BZ, { frame: '#8c939b', step: 1.0, doors: [[0.87, 1.87]] });   // 양옆 벽과 겹치지 않게 벽 면에서 시작·끝 (문 위치는 그대로)
 makeDoor(4.6, BZ, 5.6, BZ, { swing: -1, frame: '#8c939b' });     // 브릿지룸 유리문 (자동)
 { const t = canvasTex(512, 64, (g, w, h) => { g.strokeStyle = 'rgba(255,255,255,0.85)'; g.lineWidth = 6; for (let x = -64; x < w + 64; x += 22) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x + 32, 32); g.lineTo(x, 64); g.stroke(); } });
   t.wrapS = THREE.RepeatWrapping; t.repeat.set(2, 1);
@@ -2033,12 +2033,12 @@ const labels = [['미디어월', 0.6, 2.95, 3.6, 0], ['입구', 12.0, 1.3, 2.0, 
   ['회의실', 2.8, 4.9, 3.4, 1], ['남자 화장실', 4.0, 5.3, 9.04, 1, 2], ['여자 화장실', 4.0, 5.3, 10.92, 1, 2], ['오픈 라운지', 8.2, 4.3, 5.55, 1, 1], ['프린터·컴퓨터', 7.4, 4.6, 15.9, 1, 1], ['정수기·커피머신', 9.1, 4.7, 15.9, 1, 1], ['개수대', 11.85, 4.5, 15.9, 1, 1], ['텀블러 세척기', 15.4, 5.1, 10.95, 1], ['계단 · 3층으로', 8.4, 4.4, 18.7, 1, 1], ['계단 · 1층으로', 8.4, 3.6, 17.3, 1, 1], ['엘리베이터', 1.2, 5.8, 15.6, 1, 2],
   ['종합상담실', 2.8, 7.9, 2.4, 2, 1], ['화상면접실 2', 10.1, 8.0, mapZ(7.8) / 4, 2, 2], ['화상면접실 1', 10.1, 8.0, mapZ(7.8) * 0.75, 2, 2], ['3층 사무실', 9.6, 8.7, 12.0, 2, 1], ['청년도전지원사업', 6.3, 7.95, 12.51, 2, 1], ['남자 장애인 화장실', 4.1, 8.3, 9.75, 2, 2], ['여자 장애인 화장실', 4.1, 8.3, 12.75, 2, 2], ['계단 · 4층으로', 8.4, 7.2, 18.7, 2, 1], ['계단 · 2층으로', 8.4, 7.0, 17.3, 2, 1], ['엘리베이터', 1.2, 8.6, 15.6, 2, 2],
   ['멀티룸', 6.9, 10.9, 4.6, 3, 2], ['여자 화장실', 4.0, 10.7, 12.6, 3, 2], ['계단 · 3층으로', 8.4, 9.2, 17.3, 3, 1], ['계단 · 5층으로', 8.4, 10.0, 18.7, 3, 1], ['거울', 0.6, 11.0, 3.95, 3, 2], ['엘리베이터', 1.2, 11.4, 15.6, 3, 2],
-  ['브릿지룸', 3.0, 13.6, 4.6, 4, 2], ['취식존', 9.3, 13.4, 3.0, 4, 2], ['탕비실', 9.6, 13.6, 11.4, 4, 2], ['음식물 처리기', 11.4, 12.95, 13.35, 4, 2, 'pantry'], ['전자레인지', 10.6, 12.6, 13.35, 4, 2, 'pantry'], ['남자 화장실', 4.0, 13.5, 12.9, 4, 2], ['계단 · 4층으로', 8.4, 12.0, 17.3, 4, 1], ['계단 · 옥상으로', 8.4, 12.8, 18.7, 4, 1], ['엘리베이터', 1.2, 14.2, 15.6, 4, 2],
+  ['브릿지룸', 3.0, 13.6, 4.6, 4, 2], ['취식존', 9.3, 13.4, 3.0, 4, 2], ['탕비실', 9.6, 13.6, 11.4, 4, 2], ['음식물 처리기', 11.4, 12.95, 13.35, 4, 2], ['전자레인지', 10.6, 12.6, 13.35, 4, 2], ['남자 화장실', 4.0, 13.5, 12.9, 4, 2], ['계단 · 4층으로', 8.4, 12.0, 17.3, 4, 1], ['계단 · 옥상으로', 8.4, 12.8, 18.7, 4, 1], ['엘리베이터', 1.2, 14.2, 15.6, 4, 2],
   ['옥상정원', 8.2, 16.4, 11.0, 5, 2], ['방명록', 8.55, 15.25, 12.98, 5, 2], ['계단 · 5층으로', 8.4, 14.8, 17.3, 5, 1], ...MAILBOXES.map(m => [m.name, m.x, m.y, m.z, m.f, 2])]
   .map(([t, x, y, z, f, raw, only]) => { const el = document.createElement('div'); el.className = t === '엘리베이터' ? 'lbl hot' : 'lbl'; el.textContent = t; labelWrap.appendChild(el);
     const desc = LABEL_INFO_EXTRA[f + '|' + t] || LABEL_INFO[f + '|' + t], special = t === '익명 우편함' || t === '티톡 의견함' || t === '티톡 화이트보드' || t === '엘리베이터' || t === '방명록' || t === '옥상정원' || t === '미디어월' || t === '텀블러 세척기' || t.startsWith('화상면접실');
     if (desc || special) { el.className += ' click'; el.addEventListener('click', e => { e.stopPropagation(); if (t === '익명 우편함') showInfo({ title: t, text: MAIL_INFO_TEXT, action: { label: '✉️ 의견 남기기', fn: () => openMail(f) } }); else if (t === '티톡 의견함' || t === '티톡 화이트보드') showInfo({ title: '티톡 의견함', text: TT_INFO_TEXT, action: { label: '💬 티톡 주제 남기기', fn: () => openMail(f, true) } }); else if (t === '방명록') openGuestbook(); else if (t === '옥상정원') showInfo(ROOF_NOTE); else if (t === '미디어월') openPromo(); else if (t === '텀블러 세척기') showInfo(WASHER_INFO); else if (t.startsWith('화상면접실')) showInfo({ title: t, text: desc.text || desc, action: desc.action, action2: INTERVIEW_INFO.action }); else if (t === '엘리베이터') showInfo({ title: '엘리베이터', text: elevDesc() }); else showInfo(typeof desc === 'object' ? { title: t, ...desc } : { title: t, text: desc }); }); }
-    return { t, el, f, only, p: new THREE.Vector3(raw ? x : mapX(x), y, raw === 2 ? z : mapZ(z)) }; });
+    return { t, el, f, only, p: new THREE.Vector3(raw ? x : mapX(x), y - 0.25, raw === 2 ? z : mapZ(z)) }; });   // 이름표를 조금 낮게
 let showLabels = true;
 
 
@@ -2290,7 +2290,7 @@ joy.addEventListener('pointermove', e => { if (e.pointerId === joyId) joyMove(e)
 const joyEnd = e => { if (e.pointerId === joyId) { joyId = null; joyV.x = joyV.z = 0; knob.style.transform = ''; } };
 joy.addEventListener('pointerup', joyEnd); joy.addEventListener('pointercancel', joyEnd);
 
-let overview = false, zoom = 1;
+let overview = false, zoom = 1.15;   // 처음 시작할 때 거리 (－ 버튼 한 칸 = 0.2)
 const bLabel = document.getElementById('bLabel');
 let fp = false, fpPitch = 0, fpTold = false;
 const bFP = document.getElementById('bFP');
@@ -2879,7 +2879,7 @@ const RESULT_LOCK_MS = 2000;
 const resultLocked = G => G.state === 'over' && performance.now() - (G.overAt || 0) < RESULT_LOCK_MS;
 function endLock(G, refresh) { G.overAt = performance.now(); setTimeout(refresh, RESULT_LOCK_MS + 30); }
 function mgButtons() {
-  mgWash.textContent = MG.state === 'intro' ? '시작하기' : MG.state === 'over' ? (resultLocked(MG) ? '결과 확인 중…' : '다시 하기') : '박박 닦기 🫧';
+  mgWash.textContent = MG.state === 'intro' ? '시작하기' : MG.state === 'over' ? (resultLocked(MG) ? '결과 확인 중…' : '다시 하기') : '닦기 🫧';
   mgPass.textContent = MG.state === 'play' || MG.state === 'count' ? '넘기기 ⏭' : '🏆 순위표';
   mgPass.disabled = MG.state === 'count' || resultLocked(MG); mgWash.disabled = MG.state === 'count' || resultLocked(MG);
 }
@@ -2969,7 +2969,7 @@ function mgDraw() {
   MG.fx.forEach(b => { c.globalAlpha = Math.max(0, b.life); c.strokeStyle = '#ffffff'; c.lineWidth = 2; c.fillStyle = 'rgba(255,255,255,.35)'; c.beginPath(); c.arc(b.x, b.y, b.r, 0, 7); c.fill(); c.stroke(); });
   c.globalAlpha = 1; c.restore();
   c.fillStyle = '#6b7178'; c.beginPath(); c.roundRect(150, 360, 60, 8, 4); c.fill();
-  c.fillStyle = '#7a6a58'; c.font = '15px Jua, sans-serif'; c.textAlign = 'center'; c.fillText('텀블러는 박박 닦고, 일회용 컵은 넘기기!', 180, 398);
+  c.fillStyle = '#7a6a58'; c.font = '15px Jua, sans-serif'; c.textAlign = 'center'; c.fillText('텀블러는 닦고, 일회용 컵은 넘기기!', 180, 398);
   c.fillText('반짝이는 금색 텀블러는 2개로 쳐요', 180, 420);
   // 떠오르는 글자
   MG.texts.forEach(t => { c.globalAlpha = Math.min(1, t.life * 1.5); c.fillStyle = t.col; c.font = (t.big ? 34 : 26) + 'px Jua, sans-serif'; c.fillText(t.s, t.x, t.y); });
@@ -3608,7 +3608,7 @@ function tick() {
   const df = dispFloor();
   const up = fp ? df + 1 : df;   // 1인칭에서는 위층 바닥이 천장이 되도록 한 층 더 보여요
   F2.visible = up >= 1; F3.visible = up >= 2; F4.visible = up >= 3; F5.visible = up >= 4; F6.visible = up >= 5;
-  if (floorEl.dataset.f !== String(df)) { floorEl.dataset.f = df; floorEl.textContent = (df === 5 ? '옥상' : (df + 1) + '층') + ' · v98'; }
+  if (floorEl.dataset.f !== String(df)) { floorEl.dataset.f = df; floorEl.textContent = (df === 5 ? '옥상' : (df + 1) + '층') + ' · v101'; }
   updateAutoCam(dt, df);
   // 카메라
   const p = player.position;
