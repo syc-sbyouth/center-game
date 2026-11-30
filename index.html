@@ -145,7 +145,7 @@
 <body>
 <div id="app"></div>
 <div id="labels"></div>
-<div id="title" class="card"><b>서울청년센터 성북</b><span id="floorName">1층 · v125</span></div>
+<div id="title" class="card"><b>서울청년센터 성북</b><span id="floorName">1층 · v126</span></div>
 <div id="btns">
   <button id="bShot">📷 사진</button>
   <button id="bEnv">🌤 계절·시간</button>
@@ -1082,7 +1082,7 @@ RAWZ = true;   // 통창은 세척기 기둥까지, 그 뒤는 창문 없는 벽
   const g0 = GZinv(7.0, 1), w0 = GZinv(8.0, 1) - g0, w1 = GZinv(9.0, 1) - g0;
   glassWall(16, 0, 16, g0, { step: 1.2 });                                 // 동쪽 통창
   solidWall(16, g0, 16, 16.8, { color: '#e7e2da', windows: [[w0, w1, 0.9, 2.3]] });   // 벽 중간 높이의 일반 창문 (위쪽 가로 창살)
-  box(0.5, H, 1.0, '#c9c6c0', 15.78, 0, GZinv(7.5, 1), { r: 0.01, collide: true }); }        // 노출 콘크리트 기둥 면
+  box(0.34, H - 0.012, 1.0, '#c9c6c0', 15.695, 0, GZinv(7.5, 1), { r: 0.01, collide: true }); }   // 기둥 면: 벽 안쪽 면에서 시작 (벽 속으로 파고들지 않게, 윗면 높이도 살짝 다르게)        // 노출 콘크리트 기둥 면
 RAWZ = false;
 solidWall(16, 19.5, 0, 19.5, { color: '#e7e2da', windows: [[9.7, 12.1, 1.25, 2.5]] });  // 엘리베이터 옆 창문 (모든 층)
 solidWall(0, 19.5, 0, 0, { color: '#e7e2da' });
@@ -1184,7 +1184,7 @@ RAWZ = true; makeDoor(3.6, 5.5, 3.6, 6.5, { swing: 1, frame: '#3a3f46' }); RAWZ 
   const m = new THREE.MeshBasicMaterial({ map: t, transparent: true, side: THREE.DoubleSide, depthWrite: false });
   RAWZ = true;   // 유리 사선 무늬 띠는 삐져나와 보여서 없앰
   const t2 = canvasTex(256, 64, (g, w, h) => { g.fillStyle = '#3a3f46'; g.font = '40px Jua, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('회의실', w / 2, h / 2); });
-  plane(0.5, 0.125, new THREE.MeshBasicMaterial({ map: t2, transparent: true, side: THREE.DoubleSide }), 3.57, 2.45, 6.0, Math.PI / 2); RAWZ = false;
+  RAWZ = false;   // 유리벽 이름 글씨판 없앰
 }
 
 // 창가 바 테이블 + 높은 의자
@@ -1594,7 +1594,7 @@ box(0.03, 0.03, 0.14, '#c7ccd1', 11.1, 1.0, MZ - 0.19, { r: 0.005 });
   const m = new THREE.MeshBasicMaterial({ map: t, transparent: true, side: THREE.DoubleSide, depthWrite: false });
   // 유리 사선 무늬 띠는 삐져나와 보여서 없앰
   const t2 = canvasTex(256, 64, (g, w, h) => { g.fillStyle = '#3a3f46'; g.font = '40px Jua, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('멀티룸', w / 2, h / 2); });
-  plane(0.5, 0.125, new THREE.MeshBasicMaterial({ map: t2, transparent: true, side: THREE.DoubleSide }), 6.05, 1.9, MZ + 0.03, 0);
+  // 유리벽 이름 글씨판 없앰
 }
 floorPoly([[0.6, 0], [12.6, 0], [12.6, MZ], [0.6, MZ]], '#e9e2d4');
 
@@ -1729,7 +1729,7 @@ makeDoor(4.6, BZ, 5.6, BZ, { swing: -1, frame: '#8c939b' });     // 브릿지룸
   const m = new THREE.MeshBasicMaterial({ map: t, transparent: true, side: THREE.DoubleSide, depthWrite: false });
   // 유리 사선 무늬 띠는 삐져나와 보여서 없앰
   const t2 = canvasTex(256, 64, (g, w, h) => { g.fillStyle = '#3a3f46'; g.font = '40px Jua, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('브릿지룸', w / 2, h / 2); });
-  plane(0.5, 0.125, new THREE.MeshBasicMaterial({ map: t2, transparent: true, side: THREE.DoubleSide }), 6.05, 1.9, BZ + 0.03, 0); }
+  }   // 유리벽 이름 글씨판 없앰
 solidWall(3.6, BZ, 3.6, EZ0, { color: '#cfcbc4' });
 mailbox(3.88, BZ + 0.95, Math.PI / 2, 0, true);   // 5층 익명 우편함 (브릿지룸 유리문 옆 벽)
 solidWall(0, BZ, 3.6, BZ, { color: '#f3f1ec' });
@@ -3778,7 +3778,7 @@ function tick() {
   const df = dispFloor();
   const up = fp ? df + 1 : df;   // 1인칭에서는 위층 바닥이 천장이 되도록 한 층 더 보여요
   F2.visible = up >= 1; F3.visible = up >= 2; F4.visible = up >= 3; F5.visible = up >= 4; F6.visible = up >= 5;
-  if (floorEl.dataset.f !== String(df)) { floorEl.dataset.f = df; floorEl.textContent = (df === 5 ? '옥상' : (df + 1) + '층') + ' · v125'; }
+  if (floorEl.dataset.f !== String(df)) { floorEl.dataset.f = df; floorEl.textContent = (df === 5 ? '옥상' : (df + 1) + '층') + ' · v126'; }
   updateAutoCam(dt, df);
   // 카메라
   const p = player.position;
