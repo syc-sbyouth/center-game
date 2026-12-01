@@ -150,7 +150,7 @@
 <body>
 <div id="app"></div>
 <div id="labels"></div>
-<div id="title" class="card"><b>온라인 서울청년센터 성북</b><span id="floorName">1층 · v138</span></div>
+<div id="title" class="card"><b>온라인 서울청년센터 성북</b><span id="floorName">1층 · v139</span></div>
 <div id="btns">
   <button id="bShot">📷 사진</button>
   <button id="bEnv">🌤 계절·시간</button>
@@ -2948,7 +2948,7 @@ let shotCanvas = null, dlCap = null;
 if (window.claude && window.claude.use) window.claude.use('downloads').then(d => { dlCap = d; }).catch(() => {});
 document.getElementById('shotSave').onclick = () => {
   if (!shotCanvas) return;
-  const name = '소복이와_센터탐험_' + Date.now() + '.png';
+  const name = '온라인 서울청년센터 성북_' + Date.now() + '.png';
   shotCanvas.toBlob(blob => {
     if (!blob) return;
     if (dlCap) { dlCap.save({ filename: name, data: blob }).catch(() => {}); return; }   // Claude 안에서 볼 때
@@ -3826,7 +3826,7 @@ function tick() {
   const df = dispFloor();
   const up = fp ? df + 1 : df;   // 1인칭에서는 위층 바닥이 천장이 되도록 한 층 더 보여요
   F2.visible = up >= 1; F3.visible = up >= 2; F4.visible = up >= 3; F5.visible = up >= 4; F6.visible = up >= 5;
-  if (floorEl.dataset.f !== String(df)) { floorEl.dataset.f = df; floorEl.textContent = (df === 5 ? '옥상' : (df + 1) + '층') + ' · v138'; }
+  if (floorEl.dataset.f !== String(df)) { floorEl.dataset.f = df; floorEl.textContent = (df === 5 ? '옥상' : (df + 1) + '층') + ' · v139'; }
   updateAutoCam(dt, df);
   // 카메라
   const p = player.position;
