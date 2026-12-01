@@ -150,7 +150,7 @@
 <body>
 <div id="app"></div>
 <div id="labels"></div>
-<div id="title" class="card"><b>온라인 서울청년센터 성북</b><span id="floorName">1층 · v130</span></div>
+<div id="title" class="card"><b>온라인 서울청년센터 성북</b><span id="floorName">1층 · v131</span></div>
 <div id="btns">
   <button id="bShot">📷 사진</button>
   <button id="bEnv">🌤 계절·시간</button>
@@ -180,7 +180,7 @@
   <p class="mailSub">센터를 이용한 후기나 바라는 점을 자유롭게 남겨 주세요.<br>여러분의 소중한 의견이 센터를 더 좋은 공간으로 만들어요.<br>의견은 공유되지 않고, 청년지원매니저만 읽을 수 있어요.</p>
   <div id="mailKinds"><button data-k="후기" class="on">💛 이용 후기</button><button data-k="개선">🛠 개선 의견</button><button data-k="기타">💬 기타</button></div>
   <textarea id="mailText" maxlength="500" placeholder="예) 화상면접실 덕분에 면접 준비를 잘했어요!"></textarea>
-  <div id="ttQs" style="display:none"><label class="ttQ">1. 지금 나의 상태를 한 단어로 표현하자면?</label><input id="ttQ1" maxlength="30" placeholder="예) 상경, 취준생"><label class="ttQ">2. 티톡에서 하고 싶은 대화 주제가 있다면?</label><textarea id="ttQ2" maxlength="400" placeholder="예) 자취 요리, 면접 준비, 보드게임"></textarea></div>
+  <div id="ttQs" style="display:none"><label class="ttQ">1. 지금 나의 상태를 한 단어로 표현하자면?</label><input id="ttQ1" maxlength="30" placeholder="예) 상경, 취준생"><label class="ttQ">2. 티톡에서 하고 싶은 대화 주제가 있다면?</label><textarea id="ttQ2" maxlength="400" placeholder="예) 연말 회고, 자취 꿀팁 나누기"></textarea></div>
   <div class="mailRow"><span id="mailCount">0 / 500</span><button id="mailSend">💌 보내기</button></div><div id="mailMsg"></div>
   <div id="mailMode"></div>
   <button id="mailLogin" style="display:none">🔑 관리자 로그인</button><div id="mailLoginInfo"></div>
@@ -3793,7 +3793,7 @@ function tick() {
   const df = dispFloor();
   const up = fp ? df + 1 : df;   // 1인칭에서는 위층 바닥이 천장이 되도록 한 층 더 보여요
   F2.visible = up >= 1; F3.visible = up >= 2; F4.visible = up >= 3; F5.visible = up >= 4; F6.visible = up >= 5;
-  if (floorEl.dataset.f !== String(df)) { floorEl.dataset.f = df; floorEl.textContent = (df === 5 ? '옥상' : (df + 1) + '층') + ' · v130'; }
+  if (floorEl.dataset.f !== String(df)) { floorEl.dataset.f = df; floorEl.textContent = (df === 5 ? '옥상' : (df + 1) + '층') + ' · v131'; }
   updateAutoCam(dt, df);
   // 카메라
   const p = player.position;
