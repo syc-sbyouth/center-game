@@ -150,7 +150,7 @@
 <body>
 <div id="app"></div>
 <div id="labels"></div>
-<div id="title" class="card"><b>온라인 서울청년센터 성북</b><span id="floorName">1층 · v135</span></div>
+<div id="title" class="card"><b>온라인 서울청년센터 성북</b><span id="floorName">1층 · v138</span></div>
 <div id="btns">
   <button id="bShot">📷 사진</button>
   <button id="bEnv">🌤 계절·시간</button>
@@ -3739,6 +3739,38 @@ const ray = new THREE.Raycaster(); const tmp = new THREE.Vector3();
 const hintEl = document.getElementById('hint'); const floorEl = document.getElementById('floorName'); let moved = 0, walkT = 0;
 const overviewTargets = [[], [], [], [], [], []]; for (let x = 1; x < 13; x += 2.5) for (let z = 1; z < 16.5; z += 2.6) [0, 1, 2, 3, 4, 5].forEach(f => overviewTargets[f].push(new THREE.Vector3(x, 0.4 + f * 2.8, gz(z))));
 
+// 소복이를 가릴 수 있는 큰 물건(문, 책장, 사물함, 기둥 등)을 처음 한 번만 골라 둬요. 벽은 따로 반투명해져요.
+let BIGS = null; const BIG_ON = new Set(), _bb = new THREE.Box3(), _bs = new THREE.Vector3();
+function bigProps() {
+  if (BIGS) return BIGS;
+  BIGS = []; const W = new Set(wallMeshes), mine = new Set(); player.traverse(o => mine.add(o));
+  scene.traverse(o => {
+    if (!o.isMesh || o.isInstancedMesh || W.has(o) || mine.has(o) || !o.material) return;
+    _bb.setFromObject(o); _bb.getSize(_bs);
+    if (_bs.y > 1.1 && Math.max(_bs.x, _bs.z) > 0.45 && Math.max(_bs.x, _bs.y, _bs.z) < 30) BIGS.push(o);
+  });
+  return BIGS;
+}
+function fadeBigProps(dt) {
+  if (!BIGS) return;
+  for (const o of BIGS) if (o.userData.bigT !== undefined && o.userData.bigT < 1) BIG_ON.add(o);
+  for (const o of BIG_ON) {
+    const u = o.userData;
+    if (!u.bigMats) {   // 같은 재질을 쓰는 다른 물건까지 흐려지지 않게, 이 물건만의 재질로 바꿔요
+      const one = m => { const c = m.clone(); c.userData = { base: m.opacity, glass: m.transparent }; return c; };
+      o.material = Array.isArray(o.material) ? o.material.map(one) : one(o.material);
+      u.bigMats = Array.isArray(o.material) ? o.material : [o.material]; u.bigCur = 1;
+    }
+    const t = u.bigT === undefined ? 1 : u.bigT; u.bigT = 1;
+    u.bigCur += (t - u.bigCur) * Math.min(1, dt * 8);
+    for (const m of u.bigMats) {
+      const op = m.userData.base * u.bigCur, tr = m.userData.glass || op < 0.995;
+      if (m.transparent !== tr) { m.transparent = tr; m.depthWrite = !tr; m.needsUpdate = true; }
+      m.opacity = op;
+    }
+    if (u.bigCur > 0.995 && t === 1) BIG_ON.delete(o);
+  }
+}
 function tick() {
   const dt = Math.min(clock.getDelta(), 0.05);
   // 이동
@@ -3794,7 +3826,7 @@ function tick() {
   const df = dispFloor();
   const up = fp ? df + 1 : df;   // 1인칭에서는 위층 바닥이 천장이 되도록 한 층 더 보여요
   F2.visible = up >= 1; F3.visible = up >= 2; F4.visible = up >= 3; F5.visible = up >= 4; F6.visible = up >= 5;
-  if (floorEl.dataset.f !== String(df)) { floorEl.dataset.f = df; floorEl.textContent = (df === 5 ? '옥상' : (df + 1) + '층') + ' · v135'; }
+  if (floorEl.dataset.f !== String(df)) { floorEl.dataset.f = df; floorEl.textContent = (df === 5 ? '옥상' : (df + 1) + '층') + ' · v138'; }
   updateAutoCam(dt, df);
   // 카메라
   const p = player.position;
@@ -3811,11 +3843,18 @@ function tick() {
   // 가리는 벽 투명하게
   wallGroups.forEach(g => g.target = 1);
   const targets = fp ? [] : overview ? overviewTargets[df] : [new THREE.Vector3(p.x, p.y + 0.5, p.z), new THREE.Vector3(p.x - Math.cos(yaw) * 0.7, p.y + 0.3, p.z + Math.sin(yaw) * 0.7), new THREE.Vector3(p.x + Math.cos(yaw) * 0.7, p.y + 0.3, p.z - Math.sin(yaw) * 0.7), new THREE.Vector3(p.x - Math.sin(yaw) * 1.2, p.y + 0.3, p.z - Math.cos(yaw) * 1.2)];
+  const pDist = overview ? Infinity : camera.position.distanceTo(targets.length ? targets[0] : camera.position) - 0.3;   // 소복이보다 먼 벽(소복이 앞·뒤쪽 벽)은 흐리지 않아요
   for (const t of targets) {
     const dir = t.clone().sub(camera.position); const dist = dir.length();
-    ray.set(camera.position, dir.normalize()); ray.far = dist - 0.1;
+    ray.set(camera.position, dir.normalize()); ray.far = Math.min(dist - 0.1, pDist);
     for (const h of ray.intersectObjects(wallMeshes, false)) { const wg = h.object.userData.group; if (!wg.noFade) wg.target = 0.14; }
   }
+  if (!fp && !overview) {   // 문·책장·사물함처럼 큰 물건은 카메라와 소복이 몸 사이를 정말 가릴 때만 반투명하게 (소복이 뒤·옆에 있는 건 그대로)
+    const t = targets[0], dir = t.clone().sub(camera.position), dist = dir.length();
+    ray.set(camera.position, dir.normalize()); ray.far = Math.max(0, dist - 0.4);
+    for (const h of ray.intersectObjects(bigProps(), false)) h.object.userData.bigT = 0.2;
+  }
+  fadeBigProps(dt);
   for (const g of wallGroups) {
     g.cur += (g.target - g.cur) * Math.min(1, dt * 8);
     for (const m of g.mats) {
