@@ -150,7 +150,7 @@
 <body>
 <div id="app"></div>
 <div id="labels"></div>
-<div id="title" class="card"><b>온라인 서울청년센터 성북</b><span id="floorName">1층 · v139</span></div>
+<div id="title" class="card"><b>온라인 서울청년센터 성북</b><span id="floorName">1층 · v143</span></div>
 <div id="btns">
   <button id="bShot">📷 사진</button>
   <button id="bEnv">🌤 계절·시간</button>
@@ -2283,6 +2283,116 @@ try {
   ELEV.c = GZ(ELEV.c); ELEV.panels.forEach(arr => (arr || []).forEach(q => { q.z = q.m.position.z; }));
   GZ_ON = true;
 } catch (e) { console.warn('건물 세로 줄이기 실패 (원래 크기로 보여요)', e); }
+// 🎄 크리스마스 장식 (1층) — 12월 한 달 동안만 보여요. 건물 줄이기가 끝난 뒤라 최종 위치(m)를 그대로 써요.
+const XMAS_ON = false;   // 다시 켜려면: new Date(Date.now() + 9 * 3600e3).getUTCMonth() === 11  (12월에만 보이기)
+if (XMAS_ON) try {
+  const sv = [ROOT, CF, RAW, RAWZ, ZOFF]; ROOT = scene; CF = 0; RAW = true; RAWZ = true; ZOFF = 0;
+  const glow = c => mat(c, { emissive: c, emissiveIntensity: 0.6, roughness: 0.4 });
+  const BEADS = [];   // 작은 구슬(오너먼트·전구·가랜드)은 수백 개라서, 재질별로 한 번에 그려 휴대폰도 느려지지 않게 해요
+  const ball = (r, c, x, y, z) => { const o = { r, x, y, z, material: mat(c) }; BEADS.push(o); return o; };
+  const spin = [];
+  const starGeo = (() => { const sh = new THREE.Shape(); for (let i = 0; i < 10; i++) { const a = Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 0.055 : 0.13; sh[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r); } sh.closePath();
+    const g = new THREE.ExtrudeGeometry(sh, { depth: 0.035, bevelEnabled: false }); g.translate(0, 0, -0.0175); return g; })();
+  function xmasTree(x, z, k = 1) {
+    cyl(0.26 * k, 0.21 * k, 0.3 * k, '#c0463c', x, 0, z, { collide: 0.58 * k });          // 빨간 화분
+    cyl(0.27 * k, 0.27 * k, 0.04 * k, '#e9c46a', x, 0.27 * k, z);                         // 화분 금색 띠
+    cyl(0.06 * k, 0.07 * k, 0.25 * k, '#7a4b2a', x, 0.3 * k, z);                          // 줄기
+    const layers = [[0.66, 0.8, 0.45, '#2f7d4a'], [0.53, 0.7, 0.85, '#358a52'], [0.4, 0.6, 1.2, '#3c955a'], [0.26, 0.5, 1.5, '#43a062']];
+    const cols = ['#e24a4a', '#f2c14e', '#fdfdfd', '#6fa8dc', '#e24a4a', '#f2c14e'];
+    layers.forEach(([r, h, y, c], li) => {
+      const cone = new THREE.Mesh(new THREE.ConeGeometry(r * k, h * k, 32), mat(c, { roughness: 0.9 }));
+      cone.position.set(x, (y + h / 2) * k, z); cone.castShadow = cone.receiveShadow = true; cone.userData.bigProp = true; scene.add(cone);
+      const n = Math.round(5 + r * 9);
+      for (let i = 0; i < n; i++) {   // 오너먼트 (원뿔 아래쪽 둘레에 빙 둘러서)
+        const a = i / n * Math.PI * 2 + li * 0.6, rr = r * k * 0.9, yy = (y + 0.08) * k;
+        const b = ball(0.05 * k, cols[(i + li) % cols.length], x + Math.cos(a) * rr, yy, z + Math.sin(a) * rr);
+        b.material = mat(cols[(i + li) % cols.length], { roughness: 0.25, metalness: 0.3 });
+      }
+      for (let i = 0; i < n; i++) {   // 작은 전구 (조금 위쪽에 엇갈려서)
+        const a = (i + 0.5) / n * Math.PI * 2 + li * 0.6, rr = r * k * 0.62, yy = (y + 0.08 + h * 0.33) * k;
+        ball(0.025 * k, '#ffe9a8', x + Math.cos(a) * rr, yy, z + Math.sin(a) * rr).material = glow('#ffe9a8');
+      }
+    });
+    if (k >= 1) for (let i = 0; i < 90; i++) {   // 트리를 빙글빙글 감는 금색 전구 줄
+      const t = i / 89, y = 0.55 + t * 1.35, rr = 0.66 * (2.0 - y) / 1.55 + 0.03, a = t * Math.PI * 2 * 4;
+      ball(0.026 * k, '#ffd86b', x + Math.cos(a) * rr * k, y * k, z + Math.sin(a) * rr * k).material = glow(i % 4 === 3 ? '#ff8a8a' : '#ffd86b');
+    }
+    const star = new THREE.Mesh(starGeo, mat('#ffd34d', { emissive: '#ffd34d', emissiveIntensity: 0.7, roughness: 0.3, metalness: 0.4 }));
+    star.scale.setScalar(k); star.position.set(x, 2.08 * k, z); scene.add(star); spin.push(star);
+  }
+  function gift(x, z, w, h, d, c, rib, ry = 0) {
+    box(w, h, d, c, x, 0, z, { r: 0.015, rotY: ry });
+    box(w + 0.01, h + 0.01, 0.04, rib, x, 0, z, { r: 0.005, rotY: ry }); box(0.04, h + 0.01, d + 0.01, rib, x, 0, z, { r: 0.005, rotY: ry });
+    ball(0.035, rib, x, h + 0.02, z);
+  }
+  // 1) 큰 트리: 홀 입구 문 안쪽 오른편 (들어오면 바로 보이게, 지나가는 길은 비워 둠)
+  xmasTree(4.75, 3.75, 1.12);
+  [[4.22, 3.55, 0.26, 0.2, '#e24a4a', '#f2c14e', 0.3], [4.36, 4.18, 0.22, 0.16, '#3c955a', '#fdfdfd', -0.4], [5.12, 4.22, 0.2, 0.24, '#f2c14e', '#e24a4a', 0.2],
+   [5.17, 3.36, 0.18, 0.14, '#6fa8dc', '#fdfdfd', 0.7], [4.55, 3.18, 0.24, 0.12, '#fdfdfd', '#e24a4a', -0.2], [4.95, 4.35, 0.16, 0.3, '#c9b8f0', '#f2c14e', 0.5],
+   [4.2, 3.95, 0.14, 0.1, '#f2c14e', '#3c955a', 0.9]].forEach(([x, z, w, h, c, r, a]) => gift(x, z, w, h, w, c, r, a));
+  // 2) 작은 트리: 엘리베이터 옆
+  xmasTree(3.0, 9.9, 0.6);
+  gift(3.38, 10.12, 0.16, 0.12, 0.16, '#e24a4a', '#fdfdfd', 0.5);
+  // 3) 카운터 앞 가랜드 (초록 줄 + 반짝이는 전구, 고리 사이가 살짝 늘어지게)
+  { const zf = 0.765, hooks = [0.9, 1.7, 2.5, 3.3, 4.1, 4.9], bulb = ['#e24a4a', '#f2c14e', '#6fa8dc', '#fdfdfd'];
+    for (let h = 0; h < hooks.length - 1; h++) {
+      const a = hooks[h], b = hooks[h + 1], N = 12;
+      for (let i = 0; i <= N; i++) { const t = i / N, x = a + (b - a) * t, y = 0.86 - Math.sin(t * Math.PI) * 0.14;
+        ball(0.04, '#2f7d4a', x, y, zf).material = mat('#2f7d4a', { roughness: 1 });
+        if (i % 3 === 1) ball(0.022, bulb[(h + i) % 4], x, y - 0.045, zf + 0.02).material = glow(bulb[(h + i) % 4]); }
+      ball(0.05, '#e24a4a', a, 0.87, zf + 0.01).material = mat('#e24a4a', { roughness: 0.4 });   // 고리마다 빨간 방울
+    }
+    ball(0.05, '#e24a4a', hooks[hooks.length - 1], 0.87, zf + 0.01).material = mat('#e24a4a', { roughness: 0.4 }); }
+  // 4) 카운터 뒤 창문에 리스 두 개
+  [1.92, 4.07].forEach(x => {
+    const w = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.06, 12, 32), mat('#2f7d4a', { roughness: 1 })); w.position.set(x, 1.68, 0.08); w.castShadow = true; scene.add(w);
+    for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2; ball(0.028, i % 2 ? '#e24a4a' : '#f2c14e', x + Math.cos(a) * 0.2, 1.68 + Math.sin(a) * 0.2, 0.13); }
+    [-1, 1].forEach(sd => { const l = box(0.12, 0.08, 0.03, '#d23c3c', x + sd * 0.06, 1.43, 0.13, { r: 0.015 }); l.rotation.z = sd * 0.35; });   // 리본
+    ball(0.035, '#d23c3c', x, 1.47, 0.14);
+  });
+  // 5) 카운터 앞 양말 (가랜드 아래에 하나씩)
+  [1.3, 2.1, 2.9, 3.7, 4.5].forEach((x, i) => {
+    const c = ['#d23c3c', '#2f7d4a', '#d23c3c', '#2f7d4a', '#d23c3c'][i];
+    box(0.11, 0.2, 0.035, c, x, 0.45, 0.775, { r: 0.02 }); box(0.17, 0.08, 0.035, c, x + 0.03, 0.4, 0.775, { r: 0.03 });   // 다리 + 발
+    box(0.13, 0.06, 0.045, '#fdfdfd', x, 0.64, 0.777, { r: 0.02 });   // 흰 털 테두리
+  });
+  // 6) 카운터 뒤 창문 위쪽 반짝이 전구 줄 + 눈송이 장식
+  { const bulb = ['#ffd86b', '#ff8a8a', '#8fd0ff', '#b6f0a0']; let n = 0;
+    for (let a = 0.35; a < 5.3; a += 0.82) { const b = Math.min(5.4, a + 0.82);
+      for (let i = 0; i <= 10; i++) { const t = i / 10, x = a + (b - a) * t, y = 2.58 - Math.sin(t * Math.PI) * 0.16;
+        ball(i % 2 ? 0.03 : 0.012, '#2f3338', x, y, 0.09).material = i % 2 ? glow(bulb[n++ % 4]) : mat('#2f3338'); } } }
+  [[0.95, 2.05], [3.0, 2.15], [5.0, 2.0], [3.0, 1.3], [1.4, 1.25]].forEach(([x, y], i) => {
+    const g = new THREE.Group(); g.position.set(x, y, 0.06); scene.add(g); const s2 = 0.7 + (i % 3) * 0.15;
+    for (let k2 = 0; k2 < 3; k2++) { const arm = new THREE.Mesh(new THREE.BoxGeometry(0.32 * s2, 0.025, 0.01), mat('#fdfdfd', { emissive: '#ffffff', emissiveIntensity: 0.25 })); arm.rotation.z = k2 * Math.PI / 3; g.add(arm);
+      [-1, 1].forEach(sd => { const tip = new THREE.Mesh(new THREE.BoxGeometry(0.08 * s2, 0.02, 0.01), arm.material); tip.position.set(Math.cos(k2 * Math.PI / 3) * 0.1 * s2 * sd, Math.sin(k2 * Math.PI / 3) * 0.1 * s2 * sd, 0); tip.rotation.z = k2 * Math.PI / 3 + Math.PI / 2; g.add(tip); }); }
+  });
+  // 7) 홀 입구 문 둘레 가랜드 아치 (홀 쪽에서 보이게)
+  { const xw = 5.43, pts = []; for (let y = 0.15; y <= 2.3; y += 0.09) pts.push([1.5, y]); for (let z = 1.55; z <= 2.7; z += 0.09) pts.push([z, 2.34]); for (let y = 2.3; y >= 0.15; y -= 0.09) pts.push([2.75, y]);
+    const bulb = ['#e24a4a', '#f2c14e', '#fdfdfd', '#6fa8dc'];
+    pts.forEach(([z, y], i) => { ball(0.055, '#2f7d4a', xw, y, z).material = mat(i % 2 ? '#2f7d4a' : '#358a52', { roughness: 1 }); if (i % 3 === 0) ball(0.025, bulb[(i / 3) % 4], xw - 0.05, y, z).material = glow(bulb[(i / 3) % 4]); });
+    ball(0.07, '#d23c3c', xw - 0.04, 2.34, 2.12); [-1, 1].forEach(sd => { const l = box(0.14, 0.09, 0.03, '#d23c3c', xw - 0.05, 2.22, 2.12 + sd * 0.07, { r: 0.015, rotY: Math.PI / 2 }); l.rotation.x = sd * 0.35; }); }
+  // 8) 책장 꼭대기 전구 줄 + 안내 데스크 위 포인세티아
+  for (let z = 6.05; z < 10.35; z += 0.12) ball(0.025, '#ffd86b', 0.6, 2.62 + Math.sin(z * 5) * 0.03, z).material = glow(Math.round(z * 8) % 3 ? '#ffd86b' : '#ff8a8a');
+  { const px = 5.48, pz = 5.72; cyl(0.08, 0.06, 0.12, '#c0463c', px, 1.05, pz); cyl(0.085, 0.085, 0.02, '#e9c46a', px, 1.15, pz);
+    for (let i = 0; i < 7; i++) { const a = i / 7 * Math.PI * 2; const lf = box(0.12, 0.015, 0.05, '#d4243a', px + Math.cos(a) * 0.07, 1.2, pz + Math.sin(a) * 0.07, { r: 0.006, rotY: -a }); lf.rotation.z = 0.25; }
+    ball(0.025, '#f2c14e', px, 1.23, pz); }
+  // 9) 건물 앞 눈사람 (입구 왼쪽)
+  { const sx = 5.6, sz = -1.0, gy = -0.2;   // 건물 밖 보도는 실내 바닥보다 0.2m 낮아요 _circ(sx, sz, 0.36);
+    ball(0.32, '#fbfbfb', sx, gy + 0.3, sz); ball(0.23, '#fbfbfb', sx, gy + 0.78, sz); ball(0.16, '#fbfbfb', sx, gy + 1.13, sz);
+    [-0.055, 0.055].forEach(dx => ball(0.022, '#222', sx + dx, gy + 1.17, sz - 0.14));
+    const nose = new THREE.Mesh(new THREE.ConeGeometry(0.03, 0.14, 12), mat('#f08a24')); nose.rotation.x = -Math.PI / 2; nose.position.set(sx, gy + 1.12, sz - 0.21); scene.add(nose);
+    [0.72, 0.85].forEach(y => ball(0.025, '#222', sx, gy + y, sz - 0.22));
+    const scarf = new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.04, 10, 24), mat('#d23c3c')); scarf.rotation.x = Math.PI / 2; scarf.position.set(sx, gy + 0.99, sz); scene.add(scarf);
+    box(0.08, 0.22, 0.03, '#d23c3c', sx + 0.1, gy + 0.78, sz - 0.14, { r: 0.012 });
+    cyl(0.2, 0.2, 0.025, '#2b2b2b', sx, gy + 1.26, sz); cyl(0.12, 0.12, 0.2, '#2b2b2b', sx, gy + 1.28, sz); cyl(0.122, 0.122, 0.04, '#d23c3c', sx, gy + 1.3, sz); }
+  { const geo = new THREE.SphereGeometry(1, 14, 10), byMat = new Map(), M4 = new THREE.Matrix4();
+    BEADS.forEach(b => { if (!byMat.has(b.material)) byMat.set(b.material, []); byMat.get(b.material).push(b); });
+    byMat.forEach((list, m) => { const im = new THREE.InstancedMesh(geo, m, list.length);
+      list.forEach((b, i) => im.setMatrixAt(i, M4.makeScale(b.r, b.r, b.r).setPosition(b.x, b.y, b.z)));
+      im.castShadow = true; im.receiveShadow = true; im.instanceMatrix.needsUpdate = true; im.computeBoundingSphere(); scene.add(im); }); }
+  spin.forEach(st => { st.onBeforeRender = () => { st.rotation.y = performance.now() / 1600; }; });
+  [ROOT, CF, RAW, RAWZ, ZOFF] = sv;
+} catch (e) { console.warn('크리스마스 장식 실패', e); }
 // 옥상 벽돌 무늬 맞추기: 건물 바깥벽과 똑같은 벽돌 그림을, 면마다 실제 크기에 맞춰 따로 붙여요 (작게 깨지거나 늘어나지 않게)
 try {
   const faceMats = new Map();
@@ -3474,7 +3584,10 @@ async function openMail(f, tt) {
   mailText.placeholder = tt ? '예) 베이킹, 보드게임, 자취 요리…' : '예) 화상면접실 덕분에 면접 준비를 잘했어요!';
   document.getElementById('mailMode').textContent = GB.mode === 'live' ? '' : '연습 모드예요. 지금은 이 기기에만 저장돼요. (저장 공간을 연결하면 센터로 전달돼요)';
   mailAdminUI();
-  document.getElementById('mailList').innerHTML = ''; mailMsg.textContent = ''; mailEl.classList.add('open');
+  document.getElementById('mailList').innerHTML = ''; mailMsg.textContent = ''; mailMsg.style.color = ''; mailEl.classList.add('open');
+  // 한 번이라도 의견을 보낸 기기에는 고마움 문구를 계속 보여줘요 (이벤트 인증 캡처용). 예전에 보낸 사람은 기록이 하나라 두 함 모두에 보여요
+  { const own = LS.get(tt ? 'sobok.sentTT' : 'sobok.sentMail'), legacy = !LS.get('sobok.sentTT') && !LS.get('sobok.sentMail') && LS.get('sobok.mailLast');
+    if (own || legacy) { mailMsg.style.color = '#3d8f5a'; mailMsg.textContent = '소중한 의견 고마워요! 💌 센터에 잘 전달할게요.'; } }
 }
 function mailAdminUI() {
   const admin = GB.isAdmin || GB.demoAdmin, lb = document.getElementById('mailLogin');
@@ -3498,7 +3611,7 @@ document.getElementById('mailSend').addEventListener('click', async () => {
     const doc = { floor: MAIL.floor + 1, kind: MAIL.tt ? '티톡' : MAIL.kind, text: text.slice(0, 500) };
     if (GB.mode === 'live') { const { fsM, db } = GB.fb; const b = fsM.writeBatch(db); b.set(fsM.doc(db, 'limits_mail', GB.uid), { at: fsM.serverTimestamp() }); b.set(fsM.doc(fsM.collection(db, 'mailbox')), { ...doc, uid: GB.uid, createdAt: fsM.serverTimestamp() }); await b.commit(); }
     else { let L = []; try { L = JSON.parse(LS.get('sobok.mailbox') || '[]'); } catch (e) {} L.unshift({ ...doc, at: Date.now() }); LS.set('sobok.mailbox', JSON.stringify(L.slice(0, 50))); }
-    LS.set('sobok.mailLast', String(Date.now())); mailText.value = ''; q1.value = ''; q2.value = ''; document.getElementById('mailCount').textContent = '0 / 500';
+    LS.set('sobok.mailLast', String(Date.now())); LS.set(MAIL.tt ? 'sobok.sentTT' : 'sobok.sentMail', String(Date.now())); mailText.value = ''; q1.value = ''; q2.value = ''; document.getElementById('mailCount').textContent = '0 / 500';
     mailMsg.style.color = '#3d8f5a'; mailMsg.textContent = '소중한 의견 고마워요! 💌 센터에 잘 전달할게요.';
   } catch (e) { mailMsg.textContent = e && e.code === 'permission-denied' ? '의견은 1분에 한 번만, 바르고 고운 말로 보낼 수 있어요.' : '보내지 못했어요. 잠시 후 다시 시도해 주세요.'; }
   btn.disabled = false;
@@ -3747,7 +3860,7 @@ function bigProps() {
   scene.traverse(o => {
     if (!o.isMesh || o.isInstancedMesh || W.has(o) || mine.has(o) || !o.material) return;
     _bb.setFromObject(o); _bb.getSize(_bs);
-    if (_bs.y > 1.1 && Math.max(_bs.x, _bs.z) > 0.45 && Math.max(_bs.x, _bs.y, _bs.z) < 30) BIGS.push(o);
+    if (o.userData.bigProp || (_bs.y > 1.1 && Math.max(_bs.x, _bs.z) > 0.45 && Math.max(_bs.x, _bs.y, _bs.z) < 30)) BIGS.push(o);
   });
   return BIGS;
 }
@@ -3826,7 +3939,7 @@ function tick() {
   const df = dispFloor();
   const up = fp ? df + 1 : df;   // 1인칭에서는 위층 바닥이 천장이 되도록 한 층 더 보여요
   F2.visible = up >= 1; F3.visible = up >= 2; F4.visible = up >= 3; F5.visible = up >= 4; F6.visible = up >= 5;
-  if (floorEl.dataset.f !== String(df)) { floorEl.dataset.f = df; floorEl.textContent = (df === 5 ? '옥상' : (df + 1) + '층') + ' · v139'; }
+  if (floorEl.dataset.f !== String(df)) { floorEl.dataset.f = df; floorEl.textContent = (df === 5 ? '옥상' : (df + 1) + '층') + ' · v143'; }
   updateAutoCam(dt, df);
   // 카메라
   const p = player.position;
