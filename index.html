@@ -159,7 +159,7 @@
 <div id="app"></div>
 <div id="reHint">건물 입구 화면이 보이지 않으면<br>새로고침해 주세요! 🔄</div>
 <div id="labels"></div>
-<div id="title" class="card"><b>온라인 서울청년센터 성북</b><span id="floorName">1층 · v149</span></div>
+<div id="title" class="card"><b>온라인 서울청년센터 성북</b><span id="floorName">1층 · v151</span></div>
 <div id="btns">
   <button id="bShot">📷 사진</button>
   <button id="bEnv">🌤 계절·시간</button>
@@ -1035,13 +1035,13 @@ const stepC = '#d3cec6';
 for (let i = 0; i < 8; i++) {
   const x0 = 7.2 + i * 0.3, top = 0.175 * (i + 1);
   box(0.3, top, 1.325, stepC, x0 + 0.15, 0, 18.7125, { r: 0.01 });
-  box(0.05, 0.022, 1.325, '#5d6470', x0 + 0.025, top - 0.02, 18.7125, { r: 0 });
+  box(0.058, 0.028, 1.33, '#5d6470', x0 + 0.021, top - 0.022, 18.7125, { r: 0 });
 }
 box(1.8, 1.4, 2.745, stepC, 10.5, 0, 17.9975, { r: 0.01 });
 for (let i = 0; i < 8; i++) {
   const x1 = 9.6 - i * 0.3, top = 1.4 + 0.175 * (i + 1);
   box(0.3, top, 1.29, stepC, x1 - 0.15, 0, 17.275, { r: 0.01 });
-  box(0.05, 0.022, 1.29, '#5d6470', x1 - 0.025, top - 0.02, 17.275, { r: 0 });
+  box(0.058, 0.028, 1.295, '#5d6470', x1 - 0.021, top - 0.022, 17.275, { r: 0 });
 }
 bar([7.35, 0.97, 18.11], [9.6, 2.3, 18.11], 0.022, '#5d6470');
 bar([7.35, 0.175, 18.11], [7.35, 0.97, 18.11], 0.02, '#5d6470');
@@ -1311,14 +1311,14 @@ RAW = true;
 for (let i = 0; i < 8; i++) {
   const x0 = 7.2 + i * 0.3, top = 0.175 * (i + 1);
   box(0.3, top, 1.325, stepC, x0 + 0.15, 0, 18.7125, { r: 0.01 });
-  box(0.05, 0.022, 1.325, '#5d6470', x0 + 0.025, top - 0.02, 18.7125, { r: 0 });
+  box(0.058, 0.028, 1.33, '#5d6470', x0 + 0.021, top - 0.022, 18.7125, { r: 0 });
 }
 { // 머리 위 계단은 캐릭터를 가리면 투명해짐
   const g = newGroup(), m = gmat(g, stepC);
   const reg = mesh => { mesh.userData.group = g; wallMeshes.push(mesh); };
   reg(box(1.8, 0.25, 2.745, stepC, 10.5, 1.15, 17.9975, { r: 0.01, material: m }));
   for (let i = 0; i < 8; i++) { const top = 1.4 + 0.175 * (i + 1); reg(box(0.3, 0.3, 1.29, stepC, 9.6 - i * 0.3 - 0.15, top - 0.3, 17.275, { r: 0.01, material: m })); }
-  { const mn = gmat(g, '#5d6470'); for (let i = 0; i < 8; i++) { const top = 1.4 + 0.175 * (i + 1); reg(box(0.05, 0.022, 1.29, '#5d6470', 9.6 - i * 0.3 - 0.025, top - 0.02, 17.275, { r: 0, material: mn })); } }   // 미끄럼 방지 턱
+  { const mn = gmat(g, '#5d6470'); for (let i = 0; i < 8; i++) { const top = 1.4 + 0.175 * (i + 1); reg(box(0.058, 0.028, 1.295, '#5d6470', 9.6 - i * 0.3 - 0.021, top - 0.022, 17.275, { r: 0, material: mn })); } }   // 미끄럼 방지 턱
 }
 solidWall(7.1, 18.0, 9.6, 18.0, { t: 0.15, color: '#d9d6cf' });
 solidWall(11.4, 16.5, 11.4, 19.5, { color: '#c9ccd0' });
@@ -1524,14 +1524,14 @@ RAWZ = true; [IM / 2, IM * 1.5].forEach(z => { cyl(0.008, 0.008, 0.4, '#333333',
 for (let i = 0; i < 8; i++) {
   const x0 = 7.2 + i * 0.3, top = 0.175 * (i + 1);
   box(0.3, top, 1.325, stepC, x0 + 0.15, 0, 18.7125, { r: 0.01 });
-  box(0.05, 0.022, 1.325, '#5d6470', x0 + 0.025, top - 0.02, 18.7125, { r: 0 });
+  box(0.058, 0.028, 1.33, '#5d6470', x0 + 0.021, top - 0.022, 18.7125, { r: 0 });
 }
 { // 머리 위 계단은 캐릭터를 가리면 투명해짐
   const g = newGroup(), m = gmat(g, stepC);
   const reg = mesh => { mesh.userData.group = g; wallMeshes.push(mesh); };
   reg(box(1.8, 0.25, 2.745, stepC, 10.5, 1.15, 17.9975, { r: 0.01, material: m }));
   for (let i = 0; i < 8; i++) { const top = 1.4 + 0.175 * (i + 1); reg(box(0.3, 0.3, 1.29, stepC, 9.6 - i * 0.3 - 0.15, top - 0.3, 17.275, { r: 0.01, material: m })); }
-  { const mn = gmat(g, '#5d6470'); for (let i = 0; i < 8; i++) { const top = 1.4 + 0.175 * (i + 1); reg(box(0.05, 0.022, 1.29, '#5d6470', 9.6 - i * 0.3 - 0.025, top - 0.02, 17.275, { r: 0, material: mn })); } }   // 미끄럼 방지 턱
+  { const mn = gmat(g, '#5d6470'); for (let i = 0; i < 8; i++) { const top = 1.4 + 0.175 * (i + 1); reg(box(0.058, 0.028, 1.295, '#5d6470', 9.6 - i * 0.3 - 0.021, top - 0.022, 17.275, { r: 0, material: mn })); } }   // 미끄럼 방지 턱
 }
 solidWall(7.1, 18.0, 9.6, 18.0, { t: 0.15, color: '#d9d6cf' });
 solidWall(11.4, 16.5, 11.4, 19.5, { color: '#c9ccd0' });
@@ -1684,13 +1684,13 @@ RAWZ = false;
 for (let i = 0; i < 8; i++) {
   const x0 = 7.2 + i * 0.3, top = 0.175 * (i + 1);
   box(0.3, top, 1.325, stepC, x0 + 0.15, 0, 18.7125, { r: 0.01 });
-  box(0.05, 0.022, 1.325, '#5d6470', x0 + 0.025, top - 0.02, 18.7125, { r: 0 });
+  box(0.058, 0.028, 1.33, '#5d6470', x0 + 0.021, top - 0.022, 18.7125, { r: 0 });
 }
 { const g = newGroup(), m = gmat(g, stepC);
   const reg = mesh => { mesh.userData.group = g; wallMeshes.push(mesh); };
   reg(box(1.8, 0.25, 2.745, stepC, 10.5, 1.15, 17.9975, { r: 0.01, material: m }));
   for (let i = 0; i < 8; i++) { const top = 1.4 + 0.175 * (i + 1); reg(box(0.3, 0.3, 1.29, stepC, 9.6 - i * 0.3 - 0.15, top - 0.3, 17.275, { r: 0.01, material: m })); }
-  { const mn = gmat(g, '#5d6470'); for (let i = 0; i < 8; i++) { const top = 1.4 + 0.175 * (i + 1); reg(box(0.05, 0.022, 1.29, '#5d6470', 9.6 - i * 0.3 - 0.025, top - 0.02, 17.275, { r: 0, material: mn })); } }   // 미끄럼 방지 턱
+  { const mn = gmat(g, '#5d6470'); for (let i = 0; i < 8; i++) { const top = 1.4 + 0.175 * (i + 1); reg(box(0.058, 0.028, 1.295, '#5d6470', 9.6 - i * 0.3 - 0.021, top - 0.022, 17.275, { r: 0, material: mn })); } }   // 미끄럼 방지 턱
 }
 solidWall(7.1, 18.0, 9.6, 18.0, { t: 0.15, color: '#d9d6cf' });
 solidWall(11.4, 16.5, 11.4, 19.5, { color: '#c9ccd0' });
@@ -1921,13 +1921,13 @@ RAWZ = false;
 for (let i = 0; i < 8; i++) {
   const x0 = 7.2 + i * 0.3, top = 0.175 * (i + 1);
   box(0.3, top, 1.325, stepC, x0 + 0.15, 0, 18.7125, { r: 0.01 });
-  box(0.05, 0.022, 1.325, '#5d6470', x0 + 0.025, top - 0.02, 18.7125, { r: 0 });
+  box(0.058, 0.028, 1.33, '#5d6470', x0 + 0.021, top - 0.022, 18.7125, { r: 0 });
 }
 { const g = newGroup(), m = gmat(g, stepC);
   const reg = mesh => { mesh.userData.group = g; wallMeshes.push(mesh); };
   reg(box(1.8, 0.25, 2.745, stepC, 10.5, 1.15, 17.9975, { r: 0.01, material: m }));
   for (let i = 0; i < 8; i++) { const top = 1.4 + 0.175 * (i + 1); reg(box(0.3, 0.3, 1.29, stepC, 9.6 - i * 0.3 - 0.15, top - 0.3, 17.275, { r: 0.01, material: m })); }
-  { const mn = gmat(g, '#5d6470'); for (let i = 0; i < 8; i++) { const top = 1.4 + 0.175 * (i + 1); reg(box(0.05, 0.022, 1.29, '#5d6470', 9.6 - i * 0.3 - 0.025, top - 0.02, 17.275, { r: 0, material: mn })); } }   // 미끄럼 방지 턱
+  { const mn = gmat(g, '#5d6470'); for (let i = 0; i < 8; i++) { const top = 1.4 + 0.175 * (i + 1); reg(box(0.058, 0.028, 1.295, '#5d6470', 9.6 - i * 0.3 - 0.021, top - 0.022, 17.275, { r: 0, material: mn })); } }   // 미끄럼 방지 턱
 }
 solidWall(7.1, 18.0, 9.6, 18.0, { t: 0.15, color: '#d9d6cf' });
 solidWall(11.4, 16.5, 11.4, 19.5, { color: '#c9ccd0' });
@@ -3218,7 +3218,21 @@ function openTumblerGame() {
 function closeTumblerGame() { MG.open = false; mgEl.classList.remove('open'); }
 mgWash.addEventListener('pointerdown', e => { e.preventDefault(); if (MG.state === 'over') { if (!resultLocked(MG)) mgStart(); } else mgDoWash(); });
 mgPass.addEventListener('pointerdown', e => { e.preventDefault(); mgDoPass(); });
-mgCv.addEventListener('pointerdown', e => { e.preventDefault(); mgDoWash(); });
+// 화면을 톡 누르면 닦기, 옆으로 밀면 넘기기 (일회용 컵은 손을 뗄 때까지 기다렸다가, 밀었으면 넘기기 / 그냥 눌렀으면 닦기로 처리)
+let mgSw = null;
+mgCv.addEventListener('pointerdown', e => {
+  e.preventDefault(); try { mgCv.setPointerCapture(e.pointerId); } catch (er) {}
+  const it = MG.item, cupNow = MG.state === 'play' && it && it.kind === 'cup' && it.phase === 'idle';
+  mgSw = { id: e.pointerId, x: e.clientX, y: e.clientY, done: false, cup: cupNow };
+  if (!cupNow) mgDoWash();
+});
+mgCv.addEventListener('pointermove', e => {
+  if (!mgSw || e.pointerId !== mgSw.id || mgSw.done) return;
+  const dx = e.clientX - mgSw.x, dy = e.clientY - mgSw.y;
+  if (Math.abs(dx) > 35 && Math.abs(dx) > Math.abs(dy)) { mgSw.done = true; mgDoPass(); }
+});
+mgCv.addEventListener('pointerup', e => { if (mgSw && e.pointerId === mgSw.id) { if (mgSw.cup && !mgSw.done) mgDoWash(); mgSw = null; } });
+mgCv.addEventListener('pointercancel', () => { mgSw = null; });
 document.getElementById('mgClose').onclick = closeTumblerGame;
 addEventListener('keydown', e => {   // 게임 중에는 키보드가 게임만 조작
   if (!MG.open || rankEl.classList.contains('open')) return;
@@ -3272,7 +3286,7 @@ function mgDraw() {
   MG.fx.forEach(b => { c.globalAlpha = Math.max(0, b.life); c.strokeStyle = '#ffffff'; c.lineWidth = 2; c.fillStyle = 'rgba(255,255,255,.35)'; c.beginPath(); c.arc(b.x, b.y, b.r, 0, 7); c.fill(); c.stroke(); });
   c.globalAlpha = 1; c.restore();
   c.fillStyle = '#6b7178'; c.beginPath(); c.roundRect(150, 360, 60, 8, 4); c.fill();
-  c.fillStyle = '#7a6a58'; c.font = '15px Jua, sans-serif'; c.textAlign = 'center'; c.fillText('텀블러는 닦고, 일회용 컵은 넘기기!', 180, 398);
+  c.fillStyle = '#7a6a58'; c.font = '15px Jua, sans-serif'; c.textAlign = 'center'; c.fillText('텀블러는 닦고, 일회용 컵은 밀어서 넘기기!', 180, 398);
   c.fillText('반짝이는 금색 텀블러는 2개로 쳐요', 180, 420);
   // 떠오르는 글자
   MG.texts.forEach(t => { c.globalAlpha = Math.min(1, t.life * 1.5); c.fillStyle = t.col; c.font = (t.big ? 34 : 26) + 'px Jua, sans-serif'; c.fillText(t.s, t.x, t.y); });
@@ -3283,7 +3297,7 @@ function mgDraw() {
     c.strokeStyle = '#f3e3c3'; c.lineWidth = 3; c.stroke();
     lines.forEach(([s, y, size, col]) => { c.fillStyle = col || '#6b5236'; c.font = size + 'px Jua, sans-serif'; c.fillText(s, 180, y); });
   };
-  if (MG.state === 'intro') panel([['텀블러 세척왕', 140, 30, '#2f6fb3'], [TG.time + '초 동안 텀블러를', 185, 18], ['최대한 많이 씻어 보세요!', 210, 18], ['🫧 닦기: 버튼·화면을 연타!', 250, 16], ['⏭ 일회용 컵은 넘기기 (+' + TG.passBonus + '초)', 276, 16], ['일회용 컵을 닦으면 -' + TG.cupPenalty + '초', 302, 16, '#d0503f'], ['최고 기록: ' + MG.best + '개', 344, 18, '#a98a62']]);
+  if (MG.state === 'intro') panel([['텀블러 세척왕', 140, 30, '#2f6fb3'], [TG.time + '초 동안 텀블러를', 185, 18], ['최대한 많이 씻어 보세요!', 210, 18], ['🫧 닦기: 버튼·화면을 연타!', 250, 16], ['⏭ 일회용 컵은 밀어서 넘기기 (+' + TG.passBonus + '초)', 276, 16], ['일회용 컵을 닦으면 -' + TG.cupPenalty + '초', 302, 16, '#d0503f'], ['최고 기록: ' + MG.best + '개', 344, 18, '#a98a62']]);
   if (MG.state === 'count') { c.fillStyle = 'rgba(255,253,246,.7)'; c.fillRect(0, 60, W, 320); c.fillStyle = '#2f6fb3'; c.font = '96px Jua, sans-serif'; c.fillText(String(Math.ceil(MG.cd / 0.8)), 180, 230); }
   if (MG.state === 'over') {
     const rank = MG.score >= 30 ? '🏆 텀블러 마스터' : MG.score >= 20 ? '🥈 숙련 세척사' : MG.score >= 12 ? '🥉 꼼꼼 세척사' : '🌱 견습 세척사';
@@ -3949,7 +3963,7 @@ function tick() {
   const df = dispFloor();
   const up = fp ? df + 1 : df;   // 1인칭에서는 위층 바닥이 천장이 되도록 한 층 더 보여요
   F2.visible = up >= 1; F3.visible = up >= 2; F4.visible = up >= 3; F5.visible = up >= 4; F6.visible = up >= 5;
-  if (floorEl.dataset.f !== String(df)) { floorEl.dataset.f = df; floorEl.textContent = (df === 5 ? '옥상' : (df + 1) + '층') + ' · v149'; }
+  if (floorEl.dataset.f !== String(df)) { floorEl.dataset.f = df; floorEl.textContent = (df === 5 ? '옥상' : (df + 1) + '층') + ' · v151'; }
   updateAutoCam(dt, df);
   // 카메라
   const p = player.position;
