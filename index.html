@@ -122,6 +122,8 @@
   #rankList{margin:6px 0 0;padding-left:26px;font-size:15px;line-height:1.9}
   #rankList li.me{color:#e0779a}
   #rankList .sc{float:right;color:#a98a62}
+  #rankMeRow{margin:6px 0 0;padding:6px 4px 0 6px;border-top:2px dashed #f3e3c3;font-size:15px;line-height:1.9;color:#e0779a}
+  #rankMeRow .sc{float:right;color:#e0779a}
   #promo{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(460px,92vw);max-height:86vh;display:none;flex-direction:column;padding:14px 16px;z-index:7;box-sizing:border-box}
   #promo.open{display:flex}
   #promoNote{font-size:12px;color:#a98a62;margin-bottom:8px}
@@ -159,7 +161,7 @@
 <div id="app"></div>
 <div id="reHint">건물 입구 화면이 보이지 않으면<br>새로고침해 주세요! 🔄</div>
 <div id="labels"></div>
-<div id="title" class="card"><b>온라인 서울청년센터 성북</b><span id="floorName">1층 · v153</span></div>
+<div id="title" class="card"><b>온라인 서울청년센터 성북</b><span id="floorName">1층 · v155</span></div>
 <div id="btns">
   <button id="bShot">📷 사진</button>
   <button id="bEnv">🌤 계절·시간</button>
@@ -3772,11 +3774,34 @@ async function rankSubmit(game, name, score) {
     LS.set('sobok.rank.' + game, JSON.stringify(L.slice(0, 30)));
   }
 }
+// 내 최고 기록과 등수: 순위표 10위 밖이어도 맨 아래에 항상 보여 줘요 (이 기기에서 올린 기록 기준)
+async function rankMineBest(game) {
+  if (GB.mode === 'live') {
+    const { fsM, db } = GB.fb; if (!GB.uid) return null;
+    const col = fsM.collection(db, 'scores_' + game);
+    const snap = await fsM.getDocs(fsM.query(col, fsM.where('uid', '==', GB.uid)));
+    let best = null; snap.docs.forEach(d => { const r = d.data(); if (!best || r.score > best.score) best = r; });
+    if (!best) return null;
+    let rank = null; try { const c = await fsM.getCountFromServer(fsM.query(col, fsM.where('score', '>', best.score))); rank = c.data().count + 1; } catch (e) {}
+    return { ...best, rank };
+  }
+  let L = []; try { L = JSON.parse(LS.get('sobok.rank.' + game) || '[]'); } catch (e) {}
+  L.sort((a, b) => b.score - a.score); const i = L.findIndex(r => r.uid && r.uid === GB.uid);
+  return i < 0 ? null : { ...L[i], rank: L.filter(r => r.score > L[i].score).length + 1 };
+}
 async function rankRender() {
+  { const r0 = document.getElementById('rankMeRow'); if (r0) r0.style.display = 'none'; }
   const G = RANK_GAMES[RK.game]; rankList.innerHTML = '<li>불러오는 중…</li>';
   let L = []; try { L = await rankTop(RK.game); } catch (e) { rankList.innerHTML = '<li>순위를 불러오지 못했어요.</li>'; return; }
   rankList.innerHTML = '';
   if (!L.length) { rankList.innerHTML = '<li>아직 기록이 없어요. 첫 번째 주인공이 되어 보세요!</li>'; return; }
+  let row = document.getElementById('rankMeRow'); if (!row) { row = document.createElement('div'); row.id = 'rankMeRow'; rankList.after(row); }
+  row.style.display = 'none';
+  const game = RK.game; rankMineBest(game).then(me => {
+    if (!me || RK.game !== game) return;
+    row.textContent = '내 최고 기록' + (me.rank ? ' · ' + me.rank + '위 ' : ' · ') + me.name;
+    const sc = document.createElement('span'); sc.className = 'sc'; sc.textContent = me.score + G.unit; row.appendChild(sc); row.style.display = 'block';
+  }).catch(() => {});
   L.forEach((r, n) => { const li = document.createElement('li'); if (r.uid && r.uid === GB.uid) li.className = 'me'; li.textContent = (n < 3 ? ['🥇 ', '🥈 ', '🥉 '][n] : '') + r.name; const sc = document.createElement('span'); sc.className = 'sc'; sc.textContent = r.score + G.unit; li.appendChild(sc); rankList.appendChild(li); });
 }
 async function openRank(game, score) {
@@ -3887,7 +3912,9 @@ function bigProps() {
     const tall = _bs.y > 1.1 && Math.max(_bs.x, _bs.z) > 0.45;
     // 넓은 판 모양: 막힌 방(화장실·사무실·창고 등)의 지붕, 테이블 상판처럼 바닥에서 떠 있는 넓은 물건도 가리면 반투명하게
     const rel = ((_bb.min.y % 2.8) + 2.8) % 2.8, wide = Math.max(_bs.x, _bs.z) > 1.0 && _bb.min.y > 0.2 && rel > 0.3 && rel < 2.7;
-    if (o.userData.bigProp || ((tall || wide) && Math.max(_bs.x, _bs.y, _bs.z) < 30)) BIGS.push(o);
+    // 그 밖의 웬만한 사물(조리대·수납장·소파·가전 등)도 소복이를 가리면 반투명하게. 바닥판·러그처럼 얇고 넓은 건 빼요
+    const thinFloor = _bs.y < 0.3 && Math.max(_bs.x, _bs.z) > 2.5, solid = _bs.y > 0.2 && Math.max(_bs.x, _bs.z) > 0.25 && !thinFloor;
+    if (o.userData.bigProp || ((tall || wide || solid) && Math.max(_bs.x, _bs.y, _bs.z) < 30)) BIGS.push(o);
   });
   return BIGS;
 }
@@ -3966,7 +3993,7 @@ function tick() {
   const df = dispFloor();
   const up = fp ? df + 1 : df;   // 1인칭에서는 위층 바닥이 천장이 되도록 한 층 더 보여요
   F2.visible = up >= 1; F3.visible = up >= 2; F4.visible = up >= 3; F5.visible = up >= 4; F6.visible = up >= 5;
-  if (floorEl.dataset.f !== String(df)) { floorEl.dataset.f = df; floorEl.textContent = (df === 5 ? '옥상' : (df + 1) + '층') + ' · v153'; }
+  if (floorEl.dataset.f !== String(df)) { floorEl.dataset.f = df; floorEl.textContent = (df === 5 ? '옥상' : (df + 1) + '층') + ' · v155'; }
   updateAutoCam(dt, df);
   // 카메라
   const p = player.position;
