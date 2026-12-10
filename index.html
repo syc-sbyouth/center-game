@@ -159,7 +159,7 @@
 <div id="app"></div>
 <div id="reHint">건물 입구 화면이 보이지 않으면<br>새로고침해 주세요! 🔄</div>
 <div id="labels"></div>
-<div id="title" class="card"><b>온라인 서울청년센터 성북</b><span id="floorName">1층 · v151</span></div>
+<div id="title" class="card"><b>온라인 서울청년센터 성북</b><span id="floorName">1층 · v153</span></div>
 <div id="btns">
   <button id="bShot">📷 사진</button>
   <button id="bEnv">🌤 계절·시간</button>
@@ -2507,7 +2507,7 @@ player.position.set(GX(mapX(11.6)), -0.2, -1.6); player.rotation.y = 0;
 // 🏠 처음으로: 어디에 끼었든 1층 입구 앞 시작 자리로 돌아가요
 document.getElementById('bHome').onclick = () => {
   seat = null; elev = null; stairBase = null; curFloor = 0; lastH = 0;
-  player.position.set(GX(mapX(11.6)), -0.2, -1.6); player.rotation.y = 0; yaw = 0; autoYaw = null;
+  player.position.set(GX(mapX(11.6)), -0.2, -1.6); player.rotation.y = 0; yaw = Math.PI; autoYaw = null;
   if (typeof camPos !== 'undefined') { camPos.set(player.position.x, player.position.y + 2, player.position.z + 5); camLook.set(player.position.x, player.position.y + 0.6, player.position.z); }
   try { LS.set('sobok.pos8', ''); } catch (e) {}
   if (typeof infoEl !== 'undefined') infoEl.style.display = 'none';
@@ -2588,7 +2588,7 @@ bLabel.onclick = () => { showLabels = !showLabels; bLabel.classList.toggle('on',
 document.getElementById('bIn').onclick = () => { zoom = Math.max(0.3, zoom - 0.15); };
 document.getElementById('bOut').onclick = () => { zoom = Math.min(3.0, zoom + 0.2); };
 // 마우스(또는 손가락)로 끌어서 시점 돌리기
-let yaw = 0, pitch = 0.3, drag = null;   // 3인칭: 바닥과 거의 수평한 낮은 시점
+let yaw = Math.PI, pitch = 0.3, drag = null;   // 처음엔 소복이 뒤(건물 밖)에서 건물 입구를 바라보는 시점   // 3인칭: 바닥과 거의 수평한 낮은 시점
 const cv = renderer.domElement;
 // 두 손가락 벌리기·오므리기로 확대·축소 (사진 확대처럼)
 const touchPts = new Map(); let pinch = null;
@@ -3871,7 +3871,7 @@ function updateElevGuide(df) {
   elevGuide.style.display = 'block';
   elevGuide.style.transform = `translate(${(tmp.x * 0.5 + 0.5) * innerWidth}px,${(-tmp.y * 0.5 + 0.5) * innerHeight}px) translate(-50%,-100%)`;
 }
-const camPos = new THREE.Vector3(8.2, 9, 9), camLook = new THREE.Vector3(8.2, 0.4, -1.6);
+const camPos = new THREE.Vector3(7.2, 3.5, -10), camLook = new THREE.Vector3(7.2, 0.4, -1.6);
 const ray = new THREE.Raycaster(); const tmp = new THREE.Vector3();
 const hintEl = document.getElementById('hint'); const floorEl = document.getElementById('floorName'); let moved = 0, walkT = 0;
 const overviewTargets = [[], [], [], [], [], []]; for (let x = 1; x < 13; x += 2.5) for (let z = 1; z < 16.5; z += 2.6) [0, 1, 2, 3, 4, 5].forEach(f => overviewTargets[f].push(new THREE.Vector3(x, 0.4 + f * 2.8, gz(z))));
@@ -3884,7 +3884,10 @@ function bigProps() {
   scene.traverse(o => {
     if (!o.isMesh || o.isInstancedMesh || W.has(o) || mine.has(o) || !o.material) return;
     _bb.setFromObject(o); _bb.getSize(_bs);
-    if (o.userData.bigProp || (_bs.y > 1.1 && Math.max(_bs.x, _bs.z) > 0.45 && Math.max(_bs.x, _bs.y, _bs.z) < 30)) BIGS.push(o);
+    const tall = _bs.y > 1.1 && Math.max(_bs.x, _bs.z) > 0.45;
+    // 넓은 판 모양: 막힌 방(화장실·사무실·창고 등)의 지붕, 테이블 상판처럼 바닥에서 떠 있는 넓은 물건도 가리면 반투명하게
+    const rel = ((_bb.min.y % 2.8) + 2.8) % 2.8, wide = Math.max(_bs.x, _bs.z) > 1.0 && _bb.min.y > 0.2 && rel > 0.3 && rel < 2.7;
+    if (o.userData.bigProp || ((tall || wide) && Math.max(_bs.x, _bs.y, _bs.z) < 30)) BIGS.push(o);
   });
   return BIGS;
 }
@@ -3963,7 +3966,7 @@ function tick() {
   const df = dispFloor();
   const up = fp ? df + 1 : df;   // 1인칭에서는 위층 바닥이 천장이 되도록 한 층 더 보여요
   F2.visible = up >= 1; F3.visible = up >= 2; F4.visible = up >= 3; F5.visible = up >= 4; F6.visible = up >= 5;
-  if (floorEl.dataset.f !== String(df)) { floorEl.dataset.f = df; floorEl.textContent = (df === 5 ? '옥상' : (df + 1) + '층') + ' · v151'; }
+  if (floorEl.dataset.f !== String(df)) { floorEl.dataset.f = df; floorEl.textContent = (df === 5 ? '옥상' : (df + 1) + '층') + ' · v153'; }
   updateAutoCam(dt, df);
   // 카메라
   const p = player.position;
