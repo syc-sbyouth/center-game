@@ -15,6 +15,7 @@
   #guide .g{display:flex;gap:10px;align-items:center;margin:8px 0;font-size:15px;line-height:1.4}
   #guide .g i{font-style:normal;font-size:24px;width:32px;text-align:center;flex:none}
   #guide button{display:block;margin:14px auto 0;font-size:17px;padding:8px 26px}
+  #hint{display:none !important}
   .card{background:rgba(255,253,246,.92);border:3px solid #f3e3c3;border-radius:18px;box-shadow:0 4px 0 #e6d2a8;color:#6b5236}
   #title{position:fixed;left:14px;top:14px;padding:10px 16px}
   #title b{display:block;font-size:20px;font-weight:400}
@@ -158,7 +159,7 @@
 <div id="app"></div>
 <div id="reHint">건물 입구 화면이 보이지 않으면<br>새로고침해 주세요! 🔄</div>
 <div id="labels"></div>
-<div id="title" class="card"><b>온라인 서울청년센터 성북</b><span id="floorName">1층 · v148</span></div>
+<div id="title" class="card"><b>온라인 서울청년센터 성북</b><span id="floorName">1층 · v149</span></div>
 <div id="btns">
   <button id="bShot">📷 사진</button>
   <button id="bEnv">🌤 계절·시간</button>
@@ -2560,7 +2561,7 @@ addEventListener('blur', () => keys.clear());
 const joy = document.getElementById('joy'), knob = document.getElementById('knob');
 const joyV = { x: 0, z: 0 }; let joyId = null;
 const touchy = matchMedia('(pointer:coarse)').matches;
-if (touchy) { joy.style.display = 'block'; document.getElementById('hint').textContent = '왼쪽 아래를 눌러 걷고, 화면을 끌어서 둘러봐요'; }
+if (touchy) { joy.style.display = 'block'; document.getElementById('hint').textContent = '동그라미로 걷고, 화면을 끌어서 시점을 돌려요'; }
 addEventListener('touchstart', () => { joy.style.display = 'block'; }, { once: true });
 function joyMove(e) {
   const r = joy.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
@@ -2569,24 +2570,11 @@ function joyMove(e) {
   knob.style.transform = `translate(${dx}px,${dy}px)`; joyV.x = dx / max; joyV.z = dy / max;
 }
 joy.addEventListener('pointerdown', e => { joyId = e.pointerId; joy.setPointerCapture(e.pointerId); joyMove(e); });
-// 떠다니는 조이스틱: 휴대폰에서 화면 왼쪽 아래 아무 데나 엄지를 대면 그 자리에 조이스틱이 생겨요 (떼면 원래 자리로)
-let joyFloat = null;
-const inJoyZone = e => e.pointerType === 'touch' && e.clientX < innerWidth * 0.45 && e.clientY > innerHeight * 0.5;
-function joyFloatStart(e) {
-  joy.style.display = 'block'; joy.style.left = (e.clientX - 60) + 'px'; joy.style.top = (e.clientY - 60) + 'px'; joy.style.bottom = 'auto';
-  joyId = e.pointerId; joyFloat = { x: e.clientX, y: e.clientY, moved: false }; joyMove(e);
-}
-function joyFloatEnd(e) {
-  if (!joyFloat || e.pointerId !== joyId) return false;
-  const tap = !joyFloat.moved; joyFloat = null; joyEnd(e);
-  joy.style.left = ''; joy.style.top = ''; joy.style.bottom = '';
-  return tap;   // 거의 안 움직였으면 '톡 누르기'로 보고 물건 설명을 열어 줘요
-}
 joy.addEventListener('pointermove', e => { if (e.pointerId === joyId) joyMove(e); });
 const joyEnd = e => { if (e.pointerId === joyId) { joyId = null; joyV.x = joyV.z = 0; knob.style.transform = ''; } };
 joy.addEventListener('pointerup', joyEnd); joy.addEventListener('pointercancel', joyEnd);
 
-let overview = false, zoom = 1.15;   // 처음 시작할 때 거리 (－ 버튼 한 칸 = 0.2)
+let overview = false, zoom = 1.55;   // 처음 시작할 때 거리 (예전 1.15 → 조금 더 멀리) (－ 버튼 한 칸 = 0.2)
 const bLabel = document.getElementById('bLabel');
 let fp = false, fpPitch = 0, fpTold = false;
 const bFP = document.getElementById('bFP');
@@ -2606,19 +2594,17 @@ const cv = renderer.domElement;
 const touchPts = new Map(); let pinch = null;
 const pinchDist = () => { const [a, b] = [...touchPts.values()]; return Math.hypot(a.x - b.x, a.y - b.y) || 1; };
 cv.addEventListener('pointerdown', e => {
-  if (inJoyZone(e) && joyId === null) { joyFloatStart(e); cv.setPointerCapture(e.pointerId); return; }
   touchPts.set(e.pointerId, { x: e.clientX, y: e.clientY });
   if (touchPts.size === 2) { pinch = { d0: pinchDist(), z0: zoom }; drag = null; return; }   // 두 번째 손가락이 닿으면 회전 대신 확대·축소
   if (touchPts.size > 2 || pinch) return;
   drag = { id: e.pointerId, x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY }; cv.setPointerCapture(e.pointerId);
 });
 cv.addEventListener('pointermove', e => {
-  if (joyFloat && e.pointerId === joyId) { if (Math.hypot(e.clientX - joyFloat.x, e.clientY - joyFloat.y) > 6) joyFloat.moved = true; joyMove(e); return; }
   if (!touchPts.has(e.pointerId)) return;
   touchPts.set(e.pointerId, { x: e.clientX, y: e.clientY });
   if (pinch && touchPts.size >= 2) zoom = Math.min(3.0, Math.max(0.3, pinch.z0 * pinch.d0 / pinchDist()));   // 벌리면 가까이, 오므리면 멀리
 });
-const pinchEnd = e => { if (joyFloat && e.pointerId === joyId) { if (joyFloatEnd(e) && e.type === 'pointerup') tryClickInfo(e.clientX, e.clientY); return; } touchPts.delete(e.pointerId); if (touchPts.size < 2) pinch = null; };
+const pinchEnd = e => { touchPts.delete(e.pointerId); if (touchPts.size < 2) pinch = null; };
 cv.addEventListener('pointerup', pinchEnd); cv.addEventListener('pointercancel', pinchEnd); cv.addEventListener('pointerleave', e => { if (e.pointerType !== 'touch') touchPts.delete(e.pointerId); });
 const clickRay = new THREE.Raycaster();
 function tryClickInfo(cx, cy) {
@@ -3963,7 +3949,7 @@ function tick() {
   const df = dispFloor();
   const up = fp ? df + 1 : df;   // 1인칭에서는 위층 바닥이 천장이 되도록 한 층 더 보여요
   F2.visible = up >= 1; F3.visible = up >= 2; F4.visible = up >= 3; F5.visible = up >= 4; F6.visible = up >= 5;
-  if (floorEl.dataset.f !== String(df)) { floorEl.dataset.f = df; floorEl.textContent = (df === 5 ? '옥상' : (df + 1) + '층') + ' · v148'; }
+  if (floorEl.dataset.f !== String(df)) { floorEl.dataset.f = df; floorEl.textContent = (df === 5 ? '옥상' : (df + 1) + '층') + ' · v149'; }
   updateAutoCam(dt, df);
   // 카메라
   const p = player.position;
@@ -4042,7 +4028,7 @@ loadingEl.style.display = 'none';
 if (!LS.get('sobok.guide1')) {
   const g = document.getElementById('guide');
   const rows = touchy
-    ? [['🕹️', '<b>왼쪽 아래</b>를 누른 채 밀면 걸어요'], ['👆', '화면을 <b>끌면</b> 주변을 둘러볼 수 있어요'], ['🤏', '두 손가락으로 <b>벌리고 오므리면</b> 확대·축소'], ['🏷️', '<b>이름표</b>를 누르면 설명이 나와요'], ['🏠', '길을 잃으면 <b>처음으로</b> 버튼!']]
+    ? [['🕹️', '<b>왼쪽 아래 조이스틱</b>으로 조작해요'], ['👆', '화면을 <b>끌면</b> 주변을 둘러볼 수 있어요'], ['🤏', '두 손가락으로 <b>벌리고 오므리면</b> 확대·축소'], ['🏷️', '<b>이름표</b>를 누르면 설명이 나와요'], ['🏠', '길을 잃으면 <b>처음으로</b> 버튼!']]
     : [['⌨️', '<b>방향키</b>나 <b>WASD</b>로 걸어요'], ['🖱️', '마우스로 <b>끌면</b> 주변을 둘러볼 수 있어요'], ['🔍', '마우스 <b>휠</b>로 확대·축소'], ['🏷️', '<b>이름표</b>를 누르면 설명이 나와요'], ['🏠', '길을 잃으면 <b>처음으로</b> 버튼!']];
   g.innerHTML = '<h3>🐣 이렇게 움직여요</h3>' + rows.map(([i, t]) => '<div class="g"><i>' + i + '</i><span>' + t + '</span></div>').join('') + '<button id="guideOk">시작하기!</button>';
   g.style.display = 'block';
