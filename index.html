@@ -8,6 +8,13 @@
 <style>
   html,body{margin:0;height:100%;overflow:hidden;background:#bfe6f5;font-family:'Jua',sans-serif;touch-action:none;-webkit-user-select:none;user-select:none}
   #app{position:fixed;inset:0}
+  #reHint{position:fixed;inset:0;z-index:-1;display:flex;align-items:center;justify-content:center;color:#6b5236;font-size:20px;text-align:center;padding:24px;line-height:1.6}
+  #reHint.top{z-index:20;background:#bfe6f5}
+  #guide{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:30;width:min(340px,88vw);padding:18px 20px;box-sizing:border-box;display:none;text-align:left}
+  #guide h3{margin:0 0 12px;text-align:center;font-size:20px;font-weight:normal}
+  #guide .g{display:flex;gap:10px;align-items:center;margin:8px 0;font-size:15px;line-height:1.4}
+  #guide .g i{font-style:normal;font-size:24px;width:32px;text-align:center;flex:none}
+  #guide button{display:block;margin:14px auto 0;font-size:17px;padding:8px 26px}
   .card{background:rgba(255,253,246,.92);border:3px solid #f3e3c3;border-radius:18px;box-shadow:0 4px 0 #e6d2a8;color:#6b5236}
   #title{position:fixed;left:14px;top:14px;padding:10px 16px}
   #title b{display:block;font-size:20px;font-weight:400}
@@ -149,8 +156,9 @@
 </head>
 <body>
 <div id="app"></div>
+<div id="reHint">건물 입구 화면이 보이지 않으면<br>새로고침해 주세요! 🔄</div>
 <div id="labels"></div>
-<div id="title" class="card"><b>온라인 서울청년센터 성북</b><span id="floorName">1층 · v143</span></div>
+<div id="title" class="card"><b>온라인 서울청년센터 성북</b><span id="floorName">1층 · v148</span></div>
 <div id="btns">
   <button id="bShot">📷 사진</button>
   <button id="bEnv">🌤 계절·시간</button>
@@ -166,6 +174,7 @@
 <div id="poster" style="display:none"><img id="posterImg" alt="청년도전지원사업 포스터"><div><button id="posterIg">📷 청도지 인스타그램 보기</button><button id="posterClose">닫기</button></div></div>
 <div id="note" class="card">해당 콘텐츠는 AI를 활용해 제작하였습니다.</div>
 <div id="joy"><div id="knob"></div></div>
+<div id="guide" class="card"></div>
 <button id="act" class="card"></button>
 <div id="info" class="card"><b id="infoT"></b><img id="infoImg" alt="" style="display:none"><p id="infoX"></p><button id="infoAct" style="display:none"></button><button id="infoAct2" style="display:none"></button><button id="infoClose">닫기</button></div>
 <div id="ig"><div class="mgBox card"><div class="mgTop"><b>🎥 면접 방해꾼 치우기</b><button id="igClose">나가기</button></div><canvas id="igCv" width="360" height="440"></canvas><div class="mgCtl"><button id="igSub">🏆 순위표</button><button id="igMain">시작하기</button></div><div class="mgKeys">마우스로 방해꾼을 콕! · 시작: Space · 다시 하기: Enter · 나가기: Esc</div></div></div>
@@ -2551,7 +2560,7 @@ addEventListener('blur', () => keys.clear());
 const joy = document.getElementById('joy'), knob = document.getElementById('knob');
 const joyV = { x: 0, z: 0 }; let joyId = null;
 const touchy = matchMedia('(pointer:coarse)').matches;
-if (touchy) { joy.style.display = 'block'; document.getElementById('hint').textContent = '동그라미로 걷고, 화면을 끌어서 시점을 돌려요'; }
+if (touchy) { joy.style.display = 'block'; document.getElementById('hint').textContent = '왼쪽 아래를 눌러 걷고, 화면을 끌어서 둘러봐요'; }
 addEventListener('touchstart', () => { joy.style.display = 'block'; }, { once: true });
 function joyMove(e) {
   const r = joy.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
@@ -2560,6 +2569,19 @@ function joyMove(e) {
   knob.style.transform = `translate(${dx}px,${dy}px)`; joyV.x = dx / max; joyV.z = dy / max;
 }
 joy.addEventListener('pointerdown', e => { joyId = e.pointerId; joy.setPointerCapture(e.pointerId); joyMove(e); });
+// 떠다니는 조이스틱: 휴대폰에서 화면 왼쪽 아래 아무 데나 엄지를 대면 그 자리에 조이스틱이 생겨요 (떼면 원래 자리로)
+let joyFloat = null;
+const inJoyZone = e => e.pointerType === 'touch' && e.clientX < innerWidth * 0.45 && e.clientY > innerHeight * 0.5;
+function joyFloatStart(e) {
+  joy.style.display = 'block'; joy.style.left = (e.clientX - 60) + 'px'; joy.style.top = (e.clientY - 60) + 'px'; joy.style.bottom = 'auto';
+  joyId = e.pointerId; joyFloat = { x: e.clientX, y: e.clientY, moved: false }; joyMove(e);
+}
+function joyFloatEnd(e) {
+  if (!joyFloat || e.pointerId !== joyId) return false;
+  const tap = !joyFloat.moved; joyFloat = null; joyEnd(e);
+  joy.style.left = ''; joy.style.top = ''; joy.style.bottom = '';
+  return tap;   // 거의 안 움직였으면 '톡 누르기'로 보고 물건 설명을 열어 줘요
+}
 joy.addEventListener('pointermove', e => { if (e.pointerId === joyId) joyMove(e); });
 const joyEnd = e => { if (e.pointerId === joyId) { joyId = null; joyV.x = joyV.z = 0; knob.style.transform = ''; } };
 joy.addEventListener('pointerup', joyEnd); joy.addEventListener('pointercancel', joyEnd);
@@ -2584,17 +2606,19 @@ const cv = renderer.domElement;
 const touchPts = new Map(); let pinch = null;
 const pinchDist = () => { const [a, b] = [...touchPts.values()]; return Math.hypot(a.x - b.x, a.y - b.y) || 1; };
 cv.addEventListener('pointerdown', e => {
+  if (inJoyZone(e) && joyId === null) { joyFloatStart(e); cv.setPointerCapture(e.pointerId); return; }
   touchPts.set(e.pointerId, { x: e.clientX, y: e.clientY });
   if (touchPts.size === 2) { pinch = { d0: pinchDist(), z0: zoom }; drag = null; return; }   // 두 번째 손가락이 닿으면 회전 대신 확대·축소
   if (touchPts.size > 2 || pinch) return;
   drag = { id: e.pointerId, x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY }; cv.setPointerCapture(e.pointerId);
 });
 cv.addEventListener('pointermove', e => {
+  if (joyFloat && e.pointerId === joyId) { if (Math.hypot(e.clientX - joyFloat.x, e.clientY - joyFloat.y) > 6) joyFloat.moved = true; joyMove(e); return; }
   if (!touchPts.has(e.pointerId)) return;
   touchPts.set(e.pointerId, { x: e.clientX, y: e.clientY });
   if (pinch && touchPts.size >= 2) zoom = Math.min(3.0, Math.max(0.3, pinch.z0 * pinch.d0 / pinchDist()));   // 벌리면 가까이, 오므리면 멀리
 });
-const pinchEnd = e => { touchPts.delete(e.pointerId); if (touchPts.size < 2) pinch = null; };
+const pinchEnd = e => { if (joyFloat && e.pointerId === joyId) { if (joyFloatEnd(e) && e.type === 'pointerup') tryClickInfo(e.clientX, e.clientY); return; } touchPts.delete(e.pointerId); if (touchPts.size < 2) pinch = null; };
 cv.addEventListener('pointerup', pinchEnd); cv.addEventListener('pointercancel', pinchEnd); cv.addEventListener('pointerleave', e => { if (e.pointerType !== 'touch') touchPts.delete(e.pointerId); });
 const clickRay = new THREE.Raycaster();
 function tryClickInfo(cx, cy) {
@@ -3830,7 +3854,7 @@ function updateAutoCam(dt, df) {
   }
   if (autoYaw !== null && !drag) {
     const d = Math.atan2(Math.sin(autoYaw - yaw), Math.cos(autoYaw - yaw));
-    yaw += d * Math.min(1, dt * 2.5);
+    yaw += d * Math.min(1, dt * 1.0);   // 방·복도에 들어설 때 시점이 천천히 돌아가요 (예전 2.5 → 어지러워서 1.0)
     if (Math.abs(d) < 0.01) autoYaw = null;
   }
 }
@@ -3906,7 +3930,7 @@ function tick() {
     // 3인칭 따라가기: 앞으로 걸으면 카메라가 소복이 뒤쪽으로 천천히 돌아가서 시선을 따라가요 (옆걸음·뒷걸음에는 안 돌아요)
     if (!fp && !overview && !drag && autoYaw === null && iz < -0.2) {
       const tgt = want + Math.PI, d = Math.atan2(Math.sin(tgt - yaw), Math.cos(tgt - yaw));
-      yaw += d * Math.min(1, dt * 1.8 * -iz);
+      yaw += d * Math.min(1, dt * 0.9 * -iz);   // 걸을 때 따라 도는 속도도 절반으로
     }
     walkT += dt * 12; moved += dt;
     if (moved > 1.2) hintEl.style.opacity = 0;
@@ -3939,7 +3963,7 @@ function tick() {
   const df = dispFloor();
   const up = fp ? df + 1 : df;   // 1인칭에서는 위층 바닥이 천장이 되도록 한 층 더 보여요
   F2.visible = up >= 1; F3.visible = up >= 2; F4.visible = up >= 3; F5.visible = up >= 4; F6.visible = up >= 5;
-  if (floorEl.dataset.f !== String(df)) { floorEl.dataset.f = df; floorEl.textContent = (df === 5 ? '옥상' : (df + 1) + '층') + ' · v143'; }
+  if (floorEl.dataset.f !== String(df)) { floorEl.dataset.f = df; floorEl.textContent = (df === 5 ? '옥상' : (df + 1) + '층') + ' · v148'; }
   updateAutoCam(dt, df);
   // 카메라
   const p = player.position;
@@ -4014,6 +4038,42 @@ setInterval(() => {
 }, 1500);
 tick();
 loadingEl.style.display = 'none';
+// 처음 온 사람에게 조작 방법을 한 번 보여 줘요 (이 기기에서 '시작하기'를 누르면 다음부터는 안 보여요)
+if (!LS.get('sobok.guide1')) {
+  const g = document.getElementById('guide');
+  const rows = touchy
+    ? [['🕹️', '<b>왼쪽 아래</b>를 누른 채 밀면 걸어요'], ['👆', '화면을 <b>끌면</b> 주변을 둘러볼 수 있어요'], ['🤏', '두 손가락으로 <b>벌리고 오므리면</b> 확대·축소'], ['🏷️', '<b>이름표</b>를 누르면 설명이 나와요'], ['🏠', '길을 잃으면 <b>처음으로</b> 버튼!']]
+    : [['⌨️', '<b>방향키</b>나 <b>WASD</b>로 걸어요'], ['🖱️', '마우스로 <b>끌면</b> 주변을 둘러볼 수 있어요'], ['🔍', '마우스 <b>휠</b>로 확대·축소'], ['🏷️', '<b>이름표</b>를 누르면 설명이 나와요'], ['🏠', '길을 잃으면 <b>처음으로</b> 버튼!']];
+  g.innerHTML = '<h3>🐣 이렇게 움직여요</h3>' + rows.map(([i, t]) => '<div class="g"><i>' + i + '</i><span>' + t + '</span></div>').join('') + '<button id="guideOk">시작하기!</button>';
+  g.style.display = 'block';
+  document.getElementById('guideOk').onclick = () => { g.style.display = 'none'; LS.set('sobok.guide1', '1'); };
+}
+// 3D 화면이 그려지지 않을 때(처음 켜는 순간 타이밍 문제 등) 게임이 스스로 다시 시도하고, 그래도 안 되면 '새로고침해 주세요' 안내를 맨 앞에 띄워요.
+// 평소에는 이 안내가 3D 화면 뒤에 숨어 있어서, 화면이 비어 있을 때만 보여요.
+{ const hint = document.getElementById('reHint'); let empty = 0, lostAt = 0;
+  const show = on => hint.classList.toggle('top', on);
+  // 자동 새로고침은 한 번만 (1분 안에 또 생기면 무한 반복하지 않고 안내 문구만 보여 줘요)
+  const reloadOnce = () => { let last = 0; try { last = +sessionStorage.getItem('sobok.autoReload') || 0; } catch (e) {}
+    if (Date.now() - last < 60e3) { show(true); return; }
+    try { sessionStorage.setItem('sobok.autoReload', String(Date.now())); } catch (e) {}
+    location.reload(); };
+  const fixSize = () => {   // 화면 크기를 다시 재서 맞추기 (처음 열릴 때 크기가 0으로 잡힌 경우)
+    if (innerWidth < 10 || innerHeight < 10) return;
+    camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); };
+  renderer.domElement.addEventListener('webglcontextlost', e => { e.preventDefault(); lostAt = Date.now(); show(true); });   // 그림판이 꺼지면 되살아나길 기다려요
+  renderer.domElement.addEventListener('webglcontextrestored', () => { lostAt = 0; show(false); });
+  setInterval(() => {
+    const gl = renderer.getContext(), cv2 = renderer.domElement;
+    const lost = !gl || (gl.isContextLost && gl.isContextLost());
+    if (lost) { if (lostAt && Date.now() - lostAt > 4000) reloadOnce(); else if (!lostAt) lostAt = Date.now(); show(true); return; }
+    const sz = new THREE.Vector2(); renderer.getSize(sz);
+    if (Math.abs(sz.x - innerWidth) > 2 || Math.abs(sz.y - innerHeight) > 2 || cv2.clientWidth < 10 || cv2.clientHeight < 10 || !Number.isFinite(camera.aspect)) fixSize();
+    if (!Number.isFinite(camera.position.x + camera.position.y + camera.position.z)) {   // 카메라 위치가 깨졌으면 소복이 쪽으로 되돌려요
+      const p = player.position; camPos.set(p.x + Math.sin(yaw) * 5, p.y + 2, p.z + Math.cos(yaw) * 5); camLook.set(p.x, p.y + 0.6, p.z); camera.position.copy(camPos); }
+    empty = renderer.info.render.calls === 0 ? empty + 1 : 0;
+    if (empty >= 3) { reloadOnce(); return; }   // 4~5초 넘게 아무것도 안 그려지면 한 번 새로고침
+    show(empty >= 2);
+  }, 1500); }
 </script>
 </body>
 </html>
