@@ -45,6 +45,8 @@
   .lbl.click:active{transform:translate(-50%,-100%) scale(0.95)}
   #joy{position:fixed;left:24px;bottom:24px;width:120px;height:120px;border-radius:50%;background:rgba(255,253,246,.55);border:3px solid rgba(243,227,195,.9);display:none;touch-action:none}
   #knob{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:#fffdf6;border:3px solid #f3e3c3;box-shadow:0 3px 0 #e6d2a8}
+  #stairBtns{position:fixed;right:24px;bottom:96px;display:none;flex-direction:column;gap:10px;z-index:5;align-items:flex-end}
+  #stairBtns button{font-size:17px;padding:11px 20px;background:#ffe9a8}
   #act{position:fixed;right:24px;bottom:28px;font-size:18px;padding:12px 22px;display:none;background:#ffe9a8;z-index:5}
   #elev{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);padding:18px 20px;display:none;text-align:center;z-index:6;min-width:220px}
   #elev b{display:block;font-size:19px;font-weight:400;margin-bottom:12px}
@@ -161,7 +163,7 @@
 <div id="app"></div>
 <div id="reHint">건물 입구 화면이 보이지 않으면<br>새로고침해 주세요! 🔄</div>
 <div id="labels"></div>
-<div id="title" class="card"><b>온라인 서울청년센터 성북</b><span id="floorName">1층 · v155</span></div>
+<div id="title" class="card"><b>온라인 서울청년센터 성북</b><span id="floorName">1층 · v158</span></div>
 <div id="btns">
   <button id="bShot">📷 사진</button>
   <button id="bEnv">🌤 계절·시간</button>
@@ -179,6 +181,7 @@
 <div id="joy"><div id="knob"></div></div>
 <div id="guide" class="card"></div>
 <button id="act" class="card"></button>
+<div id="stairBtns"><button id="stUp" class="card"></button><button id="stDn" class="card"></button></div>
 <div id="info" class="card"><b id="infoT"></b><img id="infoImg" alt="" style="display:none"><p id="infoX"></p><button id="infoAct" style="display:none"></button><button id="infoAct2" style="display:none"></button><button id="infoClose">닫기</button></div>
 <div id="ig"><div class="mgBox card"><div class="mgTop"><b>🎥 면접 방해꾼 치우기</b><button id="igClose">나가기</button></div><canvas id="igCv" width="360" height="440"></canvas><div class="mgCtl"><button id="igSub">🏆 순위표</button><button id="igMain">시작하기</button></div><div class="mgKeys">마우스로 방해꾼을 콕! · 시작: Space · 다시 하기: Enter · 나가기: Esc</div></div></div>
 <div id="mk"><div class="mgBox card"><div class="mgTop"><b>🍱 전자레인지 타이밍 맞추기</b><button id="mkClose">나가기</button></div><canvas id="mkCv" width="360" height="400"></canvas>
@@ -2163,10 +2166,14 @@ const labels = [['미디어월', 0.6, 2.95, 3.6, 0], ['입구', 12.0, 1.3, 2.0, 
   ['멀티룸', 6.9, 10.9, 4.6, 3, 2], ['여자 화장실', 4.0, 10.7, 12.6, 3, 2], ['계단 · 3층으로', 8.4, 9.2, 17.3, 3, 1], ['계단 · 5층으로', 8.4, 10.0, 18.7, 3, 1], ['거울', 0.6, 11.0, 3.95, 3, 2], ['엘리베이터', 1.2, 11.4, 15.6, 3, 2],
   ['브릿지룸', 3.0, 13.6, 4.6, 4, 2], ['취식존', 9.3, 13.4, 3.0, 4, 2], ['탕비실', 9.6, 13.6, 11.4, 4, 2], ['음식물 처리기', 11.4, 12.95, 13.35, 4, 2], ['전자레인지', 10.6, 12.6, 13.35, 4, 2], ['남자 화장실', 4.0, 13.5, 12.9, 4, 2], ['계단 · 4층으로', 8.4, 12.0, 17.3, 4, 1], ['계단 · 옥상으로', 8.4, 12.8, 18.7, 4, 1], ['엘리베이터', 1.2, 14.2, 15.6, 4, 2],
   ['옥상정원', 8.2, 16.4, 11.0, 5, 2], ['방명록', 8.55, 15.25, 12.98, 5, 2], ['계단 · 5층으로', 8.4, 14.8, 17.3, 5, 1], ...MAILBOXES.map(m => [m.name, m.x, m.y, m.z, m.f, 2])]
-  .map(([t, x, y, z, f, raw, only]) => { const el = document.createElement('div'); el.className = t === '엘리베이터' ? 'lbl hot' : 'lbl'; el.textContent = t; labelWrap.appendChild(el);
+  .map(([t, x, y, z, f, raw, only]) => { const el = document.createElement('div'); el.className = t === '엘리베이터' || t.startsWith('계단') ? 'lbl hot' : 'lbl'; el.textContent = t; labelWrap.appendChild(el);
     const desc = LABEL_INFO_EXTRA[f + '|' + t] || LABEL_INFO[f + '|' + t], special = t === '익명 우편함' || t === '티톡 의견함' || t === '티톡 화이트보드' || t === '엘리베이터' || t === '방명록' || t === '옥상정원' || t === '미디어월' || t === '텀블러 세척기' || t.startsWith('화상면접실');
     const isGame = t === '텀블러 세척기' || t.startsWith('화상면접실') || (desc && typeof desc === 'object' && [desc.action, desc.action2].some(a => a && /미니게임/.test(a.label)));
     if (isGame) el.className += ' game';   // 미니게임이 있는 곳은 🎮 표시
+    if (t.startsWith('계단')) {   // 계단 이름표를 누르면 그 층으로 자동으로 걸어가요 (계단까지 길을 찾아서)
+      const tf = /옥상/.test(t) ? 5 : (+((t.match(/(\d)층/) || [])[1]) - 1);
+      el.className += ' click'; el.addEventListener('pointerdown', e => { e.stopPropagation(); e.preventDefault(); stairGo(f, tf); });
+    }
     if (desc || special) { el.className += ' click'; el.addEventListener('pointerdown', e => { e.stopPropagation(); e.preventDefault();   // 누르는 순간 바로 열기 (이름표가 움직여도 놓치지 않게)
  if (t === '익명 우편함') showInfo({ title: t, text: MAIL_INFO_TEXT, action: { label: '✉️ 의견 남기기', fn: () => openMail(f) } }); else if (t === '티톡 의견함' || t === '티톡 화이트보드') showInfo({ title: '티톡 의견함', text: TT_INFO_TEXT, action: { label: '💬 티톡 의견 남기기', fn: () => openMail(f, true) } }); else if (t === '방명록') openGuestbook(); else if (t === '옥상정원') showInfo(ROOF_NOTE); else if (t === '미디어월') openPromo(); else if (t === '텀블러 세척기') showInfo(WASHER_INFO); else if (t.startsWith('화상면접실')) showInfo({ title: t, text: desc.text || desc, action: desc.action, action2: INTERVIEW_INFO.action }); else if (t === '엘리베이터') showInfo({ title: '엘리베이터', text: elevDesc() }); else showInfo(typeof desc === 'object' ? { title: t, ...desc } : { title: t, text: desc }); }); }
     return { t, el, f, only, p: new THREE.Vector3(raw ? x : mapX(x), y - 0.25, raw === 2 ? z : mapZ(z)) }; });   // 이름표를 조금 낮게
@@ -2514,7 +2521,7 @@ document.getElementById('bHome').onclick = () => {
   try { LS.set('sobok.pos8', ''); } catch (e) {}
   if (typeof infoEl !== 'undefined') infoEl.style.display = 'none';
 };
-const PR = 0.3;
+let PR = 0.3;   // 소복이 몸 반지름 (문 근처에서는 잠깐 줄여서 잘 빠져나가게)
 
 let curFloor = 0, stairBase = null, lastH = 0, elev = null, seat = null;
 const inStair = (x, z) => x >= gx(7.1) && x <= gx(11.4) && z >= gz(13.8) && z <= gz(16.75);
@@ -2534,6 +2541,35 @@ function heightAt(x, z) {
   return 0;
 }
 const dispFloor = () => elev ? Math.max(0, Math.min(5, Math.floor((player.position.y + 0.3) / 2.8))) : stairBase !== null ? Math.min(5, Math.round(lastH / 2.8)) : curFloor;
+// ② 문 통과 도우미: 문 쪽으로 걸어가면 문 가운데로 살짝 방향을 잡아 주고, 문 근처에서는 몸을 조금 작게 해서 문틀에 덜 걸리게 해요 (3인칭만)
+let DOOR_SEGS = null;
+function doorAssist(p, mx, mz) {
+  if (stairBase !== null) return null;
+  if (!DOOR_SEGS) DOOR_SEGS = colliders.map(C => {   // 양쪽으로 열리는 문(두 짝)은 한 문으로 합쳐요
+    const L = C.segs.filter(s => s.door).map(s => ({ ax: s.ax, az: s.az, bx: s.bx, bz: s.bz })), out = [];
+    L.forEach(s => {
+      const m = out.find(o => [[o.ax, o.az, o.bx, o.bz], [o.bx, o.bz, o.ax, o.az]].some(([p0, q0, p1, q1]) => [[s.ax, s.az, s.bx, s.bz], [s.bx, s.bz, s.ax, s.az]].some(([r0, t0, r1, t1]) => Math.hypot(p1 - r0, q1 - t0) < 0.12 && Math.abs((p1 - p0) * (t1 - t0) - (q1 - q0) * (r1 - r0)) < 0.05 && (o.f0 = [p0, q0, r1, t1]))));
+      if (m) { [m.ax, m.az, m.bx, m.bz] = m.f0; } else out.push(s);
+    });
+    return out;
+  });
+  const L = DOOR_SEGS[curFloor] || [], ml = Math.hypot(mx, mz); if (!ml) return null;
+  let best = null, bd = 9;
+  for (const s of L) {
+    const w = Math.hypot(s.bx - s.ax, s.bz - s.az); if (w < 0.35 || w > 2.6) continue;
+    const ux = (s.bx - s.ax) / w, uz = (s.bz - s.az) / w, cx = (s.ax + s.bx) / 2, cz = (s.az + s.bz) / 2;
+    const rx = p.x - cx, rz = p.z - cz, along = rx * ux + rz * uz, across = rx * -uz + rz * ux;
+    if (Math.abs(across) > 1.1 || Math.abs(along) > w / 2 + 0.45) continue;
+    const d = Math.hypot(along, across); if (d < bd) { bd = d; best = { ux, uz, along, across, w }; }
+  }
+  if (!best) return null;
+  const { ux, uz, along, across } = best, nx = -uz, nz = ux;
+  const toward = (mx * nx + mz * nz) / ml * -Math.sign(across || 1);   // 문 쪽으로 가는 정도 (1 = 정면)
+  if (toward < 0.3) return [mx, mz, Math.abs(across) < 0.5];
+  const k = 2.2 * (1 - Math.min(1, Math.abs(across) / 1.1));   // 문에 가까울수록 더 세게 가운데로
+  let ax = mx - ux * along * k, az = mz - uz * along * k; const al = Math.hypot(ax, az) || 1;
+  return [ax / al * ml, az / al * ml, Math.abs(across) < 0.5];
+}
 function resolve(p) {
   for (let it = 0; it < 4; it++) {
     const C = stairBase !== null ? stairColl : colliders[curFloor];
@@ -2582,7 +2618,7 @@ let fp = false, fpPitch = 0, fpTold = false;
 const bFP = document.getElementById('bFP');
 function setFP(on) {
   fp = on; bFP.classList.toggle('on', fp); bFP.textContent = fp ? '🐥 3인칭' : '👀 1인칭';
-  player.visible = !fp; camera.fov = fp ? 68 : 35; camera.updateProjectionMatrix(); fpPitch = 0;
+  player.visible = !fp; fitFov(); camera.updateProjectionMatrix(); fpPitch = 0;
   if (fp && !fpTold) { fpTold = true; showInfo({ title: '👀 1인칭 시점', text: '소복이의 눈으로 센터를 둘러봐요!\n· 화면을 끌면 둘러볼 수 있어요.\n· 위·아래(W·S)로 걷고, 왼쪽·오른쪽(A·D)으로 몸을 돌려요.\n· 다시 누르면 원래 시점으로 돌아와요.' }); }
 }
 bFP.onclick = () => { setFP(!fp); };
@@ -2631,7 +2667,15 @@ cv.addEventListener('contextmenu', e => e.preventDefault());
 addEventListener('keydown', e => { if (e.code === 'KeyQ') keys.add('q'); if (e.code === 'KeyE') keys.add('e'); });
 addEventListener('keyup', e => { if (e.code === 'KeyQ') keys.delete('q'); if (e.code === 'KeyE') keys.delete('e'); });
 renderer.domElement.addEventListener('wheel', e => { zoom = Math.min(3.0, Math.max(0.3, zoom + Math.sign(e.deltaY) * 0.1)); e.preventDefault(); }, { passive: false });
-addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+// ① 휴대폰처럼 세로로 긴 화면은 좌우로 보이는 폭이 좁아서(약 16°), 3인칭 시야를 넓히고 카메라를 조금 당겨 주변이 더 보이게 해요. 컴퓨터·1인칭은 그대로
+const isTall = () => innerWidth < innerHeight;
+function fitFov() {
+  const a = innerWidth / Math.max(1, innerHeight);
+  camera.fov = fp ? 68 : (a < 1 ? Math.min(58, Math.max(35, 2 * Math.atan(Math.tan(15 * Math.PI / 180) / a) * 180 / Math.PI)) : 35);
+}
+fitFov(); camera.aspect = innerWidth / Math.max(1, innerHeight); camera.updateProjectionMatrix();
+if (isTall()) pitch = 0.5;   // 휴대폰은 처음에 조금 더 위에서 내려다보게
+addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; fitFov(); camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
 
 /* ---------- 상호작용 (문 · 엘리베이터) ---------- */
 const actBtn = document.getElementById('act'), elevEl = document.getElementById('elev'), elevBtns = document.getElementById('elevBtns');
@@ -3938,6 +3982,63 @@ function fadeBigProps(dt) {
     if (u.bigCur > 0.995 && t === 1) BIG_ON.delete(o);
   }
 }
+let AUTO = null;
+const stairBtns = document.getElementById('stairBtns'), stUp = document.getElementById('stUp'), stDn = document.getElementById('stDn');
+function startAuto(dir) {   // 계단 두 줄: 남쪽 줄(z≈12.1)은 올라가는 길, 북쪽 줄(z≈10.68)은 다음 층에서 이어지는 길, 동쪽(x≈9.5)에서 꺾여요
+  const R1 = 12.1, R2 = 10.68;
+  AUTO = { pts: dir > 0 ? [[5.9, R1], [9.5, R1], [9.5, R2], [5.6, R2]] : [[5.9, R2], [9.5, R2], [9.5, R1], [5.6, R1]], i: 0, t: 0 };
+  if (dir > 0 && curFloor === 4) AUTO.pts.push([5.67, 9.0]);   // 옥상은 계단실 북쪽 문으로 나가요
+  stairBtns.style.display = 'none';
+}
+stUp.onclick = () => startAuto(1); stDn.onclick = () => startAuto(-1);
+// 길 찾기: 0.2m 칸으로 나눠서 벽·가구를 피해 목표까지 가는 길을 찾아요 (문은 지나갈 수 있는 곳으로 봐요)
+function navPath(tx, tz) {
+  const C = colliders[curFloor], p = player.position, st = 0.2, r = PR - 0.04, X0 = -1, Z0 = -1, NX = 70, NZ = 96;
+  const inBox = (x, z) => (C.boxes || []).some(q => { let ins = false; for (let i = 0, j = 3; i < 4; j = i++) { const [xi, zi] = q[i], [xj, zj] = q[j]; if ((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) ins = !ins; } return ins; });
+  const freeAt = (x, z) => {
+    for (const s of C.segs) { if (s.door) continue; const dx = s.bx - s.ax, dz = s.bz - s.az, l2 = dx * dx + dz * dz; let t = l2 ? ((x - s.ax) * dx + (z - s.az) * dz) / l2 : 0; t = Math.max(0, Math.min(1, t)); if (Math.hypot(x - s.ax - dx * t, z - s.az - dz * t) < r + s.r) return false; }
+    for (const c of C.circles) if (Math.hypot(x - c.x, z - c.z) < r + c.r) return false;
+    return !inBox(x, z);
+  };
+  const grid = new Int8Array(NX * NZ).fill(-1), ok = (i, j) => { if (i < 0 || j < 0 || i >= NX || j >= NZ) return false; const k = j * NX + i; if (grid[k] < 0) grid[k] = freeAt(X0 + i * st, Z0 + j * st) ? 1 : 0; return grid[k] === 1; };
+  const cell = (x, z) => [Math.round((x - X0) / st), Math.round((z - Z0) / st)];
+  const near = ([i, j]) => { for (let d = 0; d < 4; d++) for (let a = -d; a <= d; a++) for (let b = -d; b <= d; b++) if (ok(i + a, j + b)) return [i + a, j + b]; return null; };
+  const s0 = near(cell(p.x, p.z)), g0 = near(cell(tx, tz)); if (!s0 || !g0) return null;
+  const prev = new Int32Array(NX * NZ).fill(-2), q = [s0[1] * NX + s0[0]]; prev[q[0]] = -1; let found = false;
+  for (let h = 0; h < q.length; h++) {
+    const k = q[h], i = k % NX, j = (k - i) / NX; if (i === g0[0] && j === g0[1]) { found = true; break; }
+    for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) {
+      const ni = i + di, nj = j + dj, nk = nj * NX + ni; if (!ok(ni, nj) || prev[nk] !== -2) continue;
+      if (di && dj && (!ok(i + di, j) || !ok(i, j + dj))) continue;   // 모서리 사이로 비스듬히 끼어들지 않게
+      prev[nk] = k; q.push(nk);
+    }
+  }
+  if (!found) return null;
+  const cells = []; for (let k = g0[1] * NX + g0[0]; k !== -1; k = prev[k]) cells.unshift([X0 + (k % NX) * st, Z0 + Math.floor(k / NX) * st]);
+  const sight = (a, b) => { const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.1); for (let m = 1; m < n; m++) { const [i, j] = cell(a[0] + (b[0] - a[0]) * m / n, a[1] + (b[1] - a[1]) * m / n); if (!ok(i, j)) return false; } return true; };
+  const out = []; let a = [p.x, p.z], i = 0;   // 곧게 갈 수 있는 곳은 한 번에 (지그재그 줄이기)
+  while (i < cells.length - 1) { let j = cells.length - 1; while (j > i + 1 && !sight(a, cells[j])) j--; out.push(cells[j]); a = cells[j]; i = j; }
+  return out;
+}
+function stairGo(f, tf) {
+  if (f !== curFloor || stairBase !== null || elev || tf === curFloor) return;
+  if (seat) standUp();
+  if (fp) setFP(false);
+  const dir = tf > curFloor ? 1 : -1, p = player.position;
+  const inZone = p.x > (curFloor === 5 ? 5.15 : 4.5) && p.x < 6.3 && p.z > 9.8 && p.z < 13.1;
+  const entry = dir > 0 ? [5.3, 12.1] : curFloor === 5 ? [5.67, 10.2] : [5.3, 10.68];
+  let pre = [];
+  if (!inZone) { pre = navPath(entry[0], entry[1]); if (!pre) { showInfo({ title: '계단', text: '여기서는 계단까지 가는 길을 찾지 못했어요.\n계단 가까이 가서 다시 눌러 주세요!' }); return; } }
+  startAuto(dir); AUTO.pts = [...pre, ...AUTO.pts];
+}
+function updateStairBtns() {
+  const p = player.position;
+  const near = !AUTO && !elev && !seat && !fp && !overview && stairBase === null && p.x > (curFloor === 5 ? 5.15 : 4.5) && p.x < 6.3 && p.z > 9.8 && p.z < 13.1;   // 옥상은 계단실 안에서만
+  if (!near) { if (stairBtns.style.display !== 'none') stairBtns.style.display = 'none'; return; }
+  stUp.style.display = curFloor < 5 ? '' : 'none'; stDn.style.display = curFloor > 0 ? '' : 'none';
+  stUp.textContent = '⬆ ' + floorName(curFloor + 1) + '으로'; stDn.textContent = '⬇ ' + floorName(curFloor - 1) + '으로';
+  if (stairBtns.style.display !== 'flex') stairBtns.style.display = 'flex';
+}
 function tick() {
   const dt = Math.min(clock.getDelta(), 0.05);
   // 이동
@@ -3945,6 +4046,20 @@ function tick() {
   let mz = joyV.z + (keys.has('d') ? 1 : 0) - (keys.has('u') ? 1 : 0);
   yaw += ((keys.has('e') ? 1 : 0) - (keys.has('q') ? 1 : 0)) * dt * 1.8;
   if (fp) { if (!elev && !seat) yaw -= mx * dt * 2.2; mx = 0; }   // 1인칭: 좌우는 몸 돌리기, 위아래는 앞뒤로 걷기
+  // ③ 계단 자동 오르기: 버튼을 누르면 꺾이는 계단을 소복이가 알아서 걸어가요 (조이스틱을 움직이면 바로 멈춰요)
+  if (AUTO) {
+    if (Math.hypot(mx, mz) > 0.15 || elev || seat || fp || (AUTO.t += dt) > 45) AUTO = null;
+    else {
+      const p = player.position;
+      if (!AUTO.cp) AUTO.cp = [p.x, p.z, AUTO.t];
+      else if (AUTO.t - AUTO.cp[2] > 1.2) { if (Math.hypot(p.x - AUTO.cp[0], p.z - AUTO.cp[1]) < 0.25) { AUTO = null; } else AUTO.cp = [p.x, p.z, AUTO.t]; }   // 어딘가에 막혀 못 가면 멈춰요
+    }
+    if (AUTO) {
+      const p = player.position; let [wx, wz] = AUTO.pts[AUTO.i]; let dx = wx - p.x, dz = wz - p.z, dd = Math.hypot(dx, dz);
+      if (dd < 0.3) { AUTO.i++; if (AUTO.i >= AUTO.pts.length) { AUTO = null; dx = dz = 0; } else { [wx, wz] = AUTO.pts[AUTO.i]; dx = wx - p.x; dz = wz - p.z; dd = Math.hypot(dx, dz); } }
+      if (AUTO) { const sp = 0.85 / (dd || 1), cy = Math.cos(yaw), sy = Math.sin(yaw); dx *= sp; dz *= sp; mx = dx * cy - dz * sy; mz = dx * sy + dz * cy; }   // 실제 방향 → 화면 기준 방향
+    }
+  }
   const ml = elev ? 0 : Math.hypot(mx, mz);
   if (seat && ml > 0.3) standUp();
   if (ml > 0.3 && infoEl.style.display === 'block' && !infoSticky) infoEl.style.display = 'none';
@@ -3953,8 +4068,10 @@ function tick() {
     if (ml > 1) { mx /= ml; mz /= ml; }
     const cy = Math.cos(yaw), sy = Math.sin(yaw), ix = mx, iz = mz;   // 화면 기준 방향 → 실제 방향
     mx = ix * cy + iz * sy; mz = -ix * sy + iz * cy;
+    const da = fp ? null : doorAssist(player.position, mx, mz); if (da) { mx = da[0]; mz = da[1]; }
     const sp = 3.6 * dt;
-    player.position.x += mx * sp; player.position.z += mz * sp; resolve(player.position);
+    player.position.x += mx * sp; player.position.z += mz * sp;
+    PR = da && da[2] ? 0.22 : 0.3; resolve(player.position); PR = 0.3;
     const want = Math.atan2(mx, mz); let dr = want - player.rotation.y; dr = Math.atan2(Math.sin(dr), Math.cos(dr));
     player.rotation.y += dr * Math.min(1, dt * 12);
     // 3인칭 따라가기: 앞으로 걸으면 카메라가 소복이 뒤쪽으로 천천히 돌아가서 시선을 따라가요 (옆걸음·뒷걸음에는 안 돌아요)
@@ -3993,12 +4110,12 @@ function tick() {
   const df = dispFloor();
   const up = fp ? df + 1 : df;   // 1인칭에서는 위층 바닥이 천장이 되도록 한 층 더 보여요
   F2.visible = up >= 1; F3.visible = up >= 2; F4.visible = up >= 3; F5.visible = up >= 4; F6.visible = up >= 5;
-  if (floorEl.dataset.f !== String(df)) { floorEl.dataset.f = df; floorEl.textContent = (df === 5 ? '옥상' : (df + 1) + '층') + ' · v155'; }
-  updateAutoCam(dt, df);
+  if (floorEl.dataset.f !== String(df)) { floorEl.dataset.f = df; floorEl.textContent = (df === 5 ? '옥상' : (df + 1) + '층') + ' · v158'; }
+  updateAutoCam(dt, df); updateStairBtns();
   // 카메라
   const p = player.position;
   const look = overview ? new THREE.Vector3(6.3, df * 2.8, gz(8.4)) : new THREE.Vector3(p.x, p.y + 0.6, p.z);
-  const dist = (overview ? 36 : 5.4) * zoom, pt = overview ? Math.max(pitch, 0.85) : pitch;
+  const dist = (overview ? 36 : 5.4 * (isTall() ? 0.8 : 1)) * zoom, pt = overview ? Math.max(pitch, 0.85) : pitch;
   const wantPos = tmp.set(look.x + Math.sin(yaw) * Math.cos(pt) * dist, look.y + Math.sin(pt) * dist, look.z + Math.cos(yaw) * Math.cos(pt) * dist);
   const k = 1 - Math.exp(-dt * (drag ? 10 : 4));
   if (fp) {
@@ -4089,7 +4206,7 @@ if (!LS.get('sobok.guide1')) {
     location.reload(); };
   const fixSize = () => {   // 화면 크기를 다시 재서 맞추기 (처음 열릴 때 크기가 0으로 잡힌 경우)
     if (innerWidth < 10 || innerHeight < 10) return;
-    camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); };
+    camera.aspect = innerWidth / innerHeight; fitFov(); camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); };
   renderer.domElement.addEventListener('webglcontextlost', e => { e.preventDefault(); lostAt = Date.now(); show(true); });   // 그림판이 꺼지면 되살아나길 기다려요
   renderer.domElement.addEventListener('webglcontextrestored', () => { lostAt = 0; show(false); });
   setInterval(() => {
