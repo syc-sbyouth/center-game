@@ -20,6 +20,8 @@
   #title{position:fixed;left:14px;top:14px;padding:10px 16px}
   #title b{display:block;font-size:20px;font-weight:400}
   #title span{font-size:14px;color:#a98a62}
+  #btns.fold > button:not(#bMenu){display:none !important}
+  #bMenu{order:99}
   #btns{position:fixed;right:14px;top:14px;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;max-width:60vw;pointer-events:none}
   #btns>*{pointer-events:auto}   /* 버튼 사이 빈 공간이 아래 이름표 누르는 걸 막지 않게 */
   button{font-family:inherit;font-size:16px;color:#6b5236;background:#fffdf6;border:3px solid #f3e3c3;border-radius:999px;padding:8px 14px;box-shadow:0 3px 0 #e6d2a8;cursor:pointer}
@@ -163,14 +165,16 @@
 <div id="app"></div>
 <div id="reHint">건물 입구 화면이 보이지 않으면<br>새로고침해 주세요! 🔄</div>
 <div id="labels"></div>
-<div id="title" class="card"><b>온라인 서울청년센터 성북</b><span id="floorName">1층 · v158</span></div>
+<div id="title" class="card"><b>온라인 서울청년센터 성북</b><span id="floorName">1층 · v163</span></div>
 <div id="btns">
+  <button id="bMenu" title="버튼 숨기기/보이기">▲ 접기</button>
   <button id="bShot">📷 사진</button>
   <button id="bEnv">🌤 계절·시간</button>
   <button id="bFP">👀 1인칭</button>
   <button id="bBag" class="on" style="display:none">🎒 가방</button>
   <button id="bLabel" class="on">이름표</button>
   <button id="bHome" title="1층 입구에서 다시 시작">🏠 처음으로</button>
+  <button id="bGuide" title="조작 방법 다시 보기">❓ 도움말</button>
   <button id="bIn" aria-label="가까이">＋</button>
   <button id="bOut" aria-label="멀리">－</button>
 </div>
@@ -182,7 +186,7 @@
 <div id="guide" class="card"></div>
 <button id="act" class="card"></button>
 <div id="stairBtns"><button id="stUp" class="card"></button><button id="stDn" class="card"></button></div>
-<div id="info" class="card"><b id="infoT"></b><img id="infoImg" alt="" style="display:none"><p id="infoX"></p><button id="infoAct" style="display:none"></button><button id="infoAct2" style="display:none"></button><button id="infoClose">닫기</button></div>
+<div id="info" class="card"><b id="infoT"></b><img id="infoImg" alt="" style="display:none"><p id="infoX"></p><button id="infoAct" style="display:none"></button><button id="infoAct2" style="display:none"></button><button id="infoGo" style="display:none">🚶 여기로 가기</button><button id="infoClose">닫기</button></div>
 <div id="ig"><div class="mgBox card"><div class="mgTop"><b>🎥 면접 방해꾼 치우기</b><button id="igClose">나가기</button></div><canvas id="igCv" width="360" height="440"></canvas><div class="mgCtl"><button id="igSub">🏆 순위표</button><button id="igMain">시작하기</button></div><div class="mgKeys">마우스로 방해꾼을 콕! · 시작: Space · 다시 하기: Enter · 나가기: Esc</div></div></div>
 <div id="mk"><div class="mgBox card"><div class="mgTop"><b>🍱 전자레인지 타이밍 맞추기</b><button id="mkClose">나가기</button></div><canvas id="mkCv" width="360" height="400"></canvas>
   <div class="mgCtl"><button id="mkSub">🏆 순위표</button><button id="mkMain">시작하기</button></div><div class="mgKeys">멈추기: Space · 화면 터치 · 다시 하기: Enter · 나가기: Esc</div></div></div>
@@ -2174,9 +2178,9 @@ const labels = [['미디어월', 0.6, 2.95, 3.6, 0], ['입구', 12.0, 1.3, 2.0, 
       const tf = /옥상/.test(t) ? 5 : (+((t.match(/(\d)층/) || [])[1]) - 1);
       el.className += ' click'; el.addEventListener('pointerdown', e => { e.stopPropagation(); e.preventDefault(); stairGo(f, tf); });
     }
-    if (desc || special) { el.className += ' click'; el.addEventListener('pointerdown', e => { e.stopPropagation(); e.preventDefault();   // 누르는 순간 바로 열기 (이름표가 움직여도 놓치지 않게)
+    if (desc || special) { el.className += ' click'; el.addEventListener('pointerdown', e => { e.stopPropagation(); e.preventDefault(); INFO_GO = { lab: el._lab, at: performance.now() };   // 누르는 순간 바로 열기 (이름표가 움직여도 놓치지 않게)
  if (t === '익명 우편함') showInfo({ title: t, text: MAIL_INFO_TEXT, action: { label: '✉️ 의견 남기기', fn: () => openMail(f) } }); else if (t === '티톡 의견함' || t === '티톡 화이트보드') showInfo({ title: '티톡 의견함', text: TT_INFO_TEXT, action: { label: '💬 티톡 의견 남기기', fn: () => openMail(f, true) } }); else if (t === '방명록') openGuestbook(); else if (t === '옥상정원') showInfo(ROOF_NOTE); else if (t === '미디어월') openPromo(); else if (t === '텀블러 세척기') showInfo(WASHER_INFO); else if (t.startsWith('화상면접실')) showInfo({ title: t, text: desc.text || desc, action: desc.action, action2: INTERVIEW_INFO.action }); else if (t === '엘리베이터') showInfo({ title: '엘리베이터', text: elevDesc() }); else showInfo(typeof desc === 'object' ? { title: t, ...desc } : { title: t, text: desc }); }); }
-    return { t, el, f, only, p: new THREE.Vector3(raw ? x : mapX(x), y - 0.25, raw === 2 ? z : mapZ(z)) }; });   // 이름표를 조금 낮게
+    return (el._lab = { t, el, f, only, p: new THREE.Vector3(raw ? x : mapX(x), y - 0.25, raw === 2 ? z : mapZ(z)) }); });   // 이름표를 조금 낮게
 let showLabels = true;
 
 
@@ -2756,7 +2760,12 @@ function updateDoors(dt) {   // 가까이 가면 저절로 열리고, 멀어지�
 const infoEl = document.getElementById('info');
 let infoSticky = false;
 const ROOF_NOTE = { title: '옥상정원이 개방되어 있습니다!', sub: '〈공간 사용 안내〉', text: '잠깐의 여유가 필요할 때,\n햇빛 아래에서 가볍게 쉬어가세요.\n청년분들이 잠시 쉴 수 있는 5층의 야외 루프탑입니다.\n\n옥상정원 이용시간: ~21:30' };
+let INFO_GO = null;   // 방금 누른 이름표 (설명 창에 '여기로 가기' 버튼을 붙이려고)
 function showInfo(it, sticky = false) {
+  { const gb = document.getElementById('infoGo'), g = INFO_GO && performance.now() - INFO_GO.at < 300 ? INFO_GO.lab : null; INFO_GO = null;
+    const pp = player.position, far = g && g.f === curFloor && !g.t.startsWith('계단') && Math.hypot(g.p.x - pp.x, g.p.z - pp.z) > 1.3;
+    gb.style.display = far ? 'inline-block' : 'none';
+    gb.onclick = () => { infoEl.style.display = 'none'; infoSticky = false; goToLabel(g); }; }
   if (it.onOpen) { it.onOpen(); return; }
   { const im = document.getElementById('infoImg'); if (it.img) { im.src = it.img; im.style.display = 'block'; } else { im.removeAttribute('src'); im.style.display = 'none'; } }
   { const ab = document.getElementById('infoAct'); if (it.action) { ab.textContent = it.action.label; ab.style.display = 'inline-block'; ab.onclick = () => { infoEl.style.display = 'none'; infoSticky = false; it.action.fn(); }; } else ab.style.display = 'none'; }
@@ -3992,7 +4001,7 @@ function startAuto(dir) {   // 계단 두 줄: 남쪽 줄(z≈12.1)은 올라가
 }
 stUp.onclick = () => startAuto(1); stDn.onclick = () => startAuto(-1);
 // 길 찾기: 0.2m 칸으로 나눠서 벽·가구를 피해 목표까지 가는 길을 찾아요 (문은 지나갈 수 있는 곳으로 봐요)
-function navPath(tx, tz) {
+function navPath(tx, tz, loose = 0) {   // loose: 목표가 가구·방 안이어도 그 근처(loose m 안)에서 가장 가까운 갈 수 있는 곳으로
   const C = colliders[curFloor], p = player.position, st = 0.2, r = PR - 0.04, X0 = -1, Z0 = -1, NX = 70, NZ = 96;
   const inBox = (x, z) => (C.boxes || []).some(q => { let ins = false; for (let i = 0, j = 3; i < 4; j = i++) { const [xi, zi] = q[i], [xj, zj] = q[j]; if ((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) ins = !ins; } return ins; });
   const freeAt = (x, z) => {
@@ -4003,7 +4012,7 @@ function navPath(tx, tz) {
   const grid = new Int8Array(NX * NZ).fill(-1), ok = (i, j) => { if (i < 0 || j < 0 || i >= NX || j >= NZ) return false; const k = j * NX + i; if (grid[k] < 0) grid[k] = freeAt(X0 + i * st, Z0 + j * st) ? 1 : 0; return grid[k] === 1; };
   const cell = (x, z) => [Math.round((x - X0) / st), Math.round((z - Z0) / st)];
   const near = ([i, j]) => { for (let d = 0; d < 4; d++) for (let a = -d; a <= d; a++) for (let b = -d; b <= d; b++) if (ok(i + a, j + b)) return [i + a, j + b]; return null; };
-  const s0 = near(cell(p.x, p.z)), g0 = near(cell(tx, tz)); if (!s0 || !g0) return null;
+  const s0 = near(cell(p.x, p.z)); let g0 = loose ? [-9, -9] : near(cell(tx, tz)); if (!s0 || !g0) return null;
   const prev = new Int32Array(NX * NZ).fill(-2), q = [s0[1] * NX + s0[0]]; prev[q[0]] = -1; let found = false;
   for (let h = 0; h < q.length; h++) {
     const k = q[h], i = k % NX, j = (k - i) / NX; if (i === g0[0] && j === g0[1]) { found = true; break; }
@@ -4013,12 +4022,25 @@ function navPath(tx, tz) {
       prev[nk] = k; q.push(nk);
     }
   }
+  if (loose) {   // 다 둘러본 칸 중에서 목표에 가장 가까운 곳
+    let bk = -1, bd = loose; for (const k of q) { const d = Math.hypot(X0 + (k % NX) * st - tx, Z0 + Math.floor(k / NX) * st - tz); if (d < bd) { bd = d; bk = k; } }
+    if (bk < 0) return null; g0 = [bk % NX, Math.floor(bk / NX)]; found = true;
+  }
   if (!found) return null;
   const cells = []; for (let k = g0[1] * NX + g0[0]; k !== -1; k = prev[k]) cells.unshift([X0 + (k % NX) * st, Z0 + Math.floor(k / NX) * st]);
   const sight = (a, b) => { const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.1); for (let m = 1; m < n; m++) { const [i, j] = cell(a[0] + (b[0] - a[0]) * m / n, a[1] + (b[1] - a[1]) * m / n); if (!ok(i, j)) return false; } return true; };
   const out = []; let a = [p.x, p.z], i = 0;   // 곧게 갈 수 있는 곳은 한 번에 (지그재그 줄이기)
   while (i < cells.length - 1) { let j = cells.length - 1; while (j > i + 1 && !sight(a, cells[j])) j--; out.push(cells[j]); a = cells[j]; i = j; }
   return out;
+}
+// 이름표 설명 창의 '여기로 가기': 소복이가 그 장소 근처까지 길을 찾아 걸어가요 (조이스틱을 움직이면 바로 멈춰요)
+function goToLabel(g) {
+  if (!g || g.f !== curFloor || stairBase !== null || elev) return;
+  if (seat) standUp();
+  if (fp) setFP(false);
+  const path = navPath(g.p.x, g.p.z, 2.5);
+  if (!path || !path.length) { showInfo({ title: g.t, text: '여기서는 가는 길을 찾지 못했어요.\n조금 더 가까이 가서 다시 눌러 주세요!' }); return; }
+  AUTO = { pts: path, i: 0, t: 0 };
 }
 function stairGo(f, tf) {
   if (f !== curFloor || stairBase !== null || elev || tf === curFloor) return;
@@ -4110,7 +4132,7 @@ function tick() {
   const df = dispFloor();
   const up = fp ? df + 1 : df;   // 1인칭에서는 위층 바닥이 천장이 되도록 한 층 더 보여요
   F2.visible = up >= 1; F3.visible = up >= 2; F4.visible = up >= 3; F5.visible = up >= 4; F6.visible = up >= 5;
-  if (floorEl.dataset.f !== String(df)) { floorEl.dataset.f = df; floorEl.textContent = (df === 5 ? '옥상' : (df + 1) + '층') + ' · v158'; }
+  if (floorEl.dataset.f !== String(df)) { floorEl.dataset.f = df; floorEl.textContent = (df === 5 ? '옥상' : (df + 1) + '층') + ' · v163'; }
   updateAutoCam(dt, df); updateStairBtns();
   // 카메라
   const p = player.position;
@@ -4186,15 +4208,23 @@ setInterval(() => {
 tick();
 loadingEl.style.display = 'none';
 // 처음 온 사람에게 조작 방법을 한 번 보여 줘요 (이 기기에서 '시작하기'를 누르면 다음부터는 안 보여요)
-if (!LS.get('sobok.guide1')) {
+// 조작 안내: 처음 온 사람에게 한 번 자동으로 보여 주고, '❓ 도움말' 버튼으로 언제든 다시 볼 수 있어요
+function showGuide(first) {
   const g = document.getElementById('guide');
   const rows = touchy
-    ? [['🕹️', '<b>왼쪽 아래 조이스틱</b>으로 조작해요'], ['👆', '화면을 <b>끌면</b> 주변을 둘러볼 수 있어요'], ['🤏', '두 손가락으로 <b>벌리고 오므리면</b> 확대·축소'], ['🏷️', '<b>이름표</b>를 누르면 설명이 나와요'], ['🏠', '길을 잃으면 <b>처음으로</b> 버튼!']]
-    : [['⌨️', '<b>방향키</b>나 <b>WASD</b>로 걸어요'], ['🖱️', '마우스로 <b>끌면</b> 주변을 둘러볼 수 있어요'], ['🔍', '마우스 <b>휠</b>로 확대·축소'], ['🏷️', '<b>이름표</b>를 누르면 설명이 나와요'], ['🏠', '길을 잃으면 <b>처음으로</b> 버튼!']];
-  g.innerHTML = '<h3>🐣 이렇게 움직여요</h3>' + rows.map(([i, t]) => '<div class="g"><i>' + i + '</i><span>' + t + '</span></div>').join('') + '<button id="guideOk">시작하기!</button>';
+    ? [['🕹️', '<b>왼쪽 아래 조이스틱</b>으로 조작해요'], ['👆', '화면을 <b>끌면</b> 주변을 둘러볼 수 있어요'], ['🤏', '두 손가락으로 <b>벌리고 오므리면</b> 확대·축소'], ['🏷️', '<b>이름표</b>를 누르면 설명과 <b>🚶 여기로 가기</b> 버튼이 나와요'], ['🏠', '길을 잃으면 <b>처음으로</b> 버튼!']]
+    : [['⌨️', '<b>방향키</b>나 <b>WASD</b>로 걸어요'], ['🖱️', '마우스로 <b>끌면</b> 주변을 둘러볼 수 있어요'], ['🔍', '마우스 <b>휠</b>로 확대·축소'], ['🏷️', '<b>이름표</b>를 누르면 설명과 <b>🚶 여기로 가기</b> 버튼이 나와요'], ['🏠', '길을 잃으면 <b>처음으로</b> 버튼!']];
+  g.innerHTML = '<h3>🐣 이렇게 움직여요</h3>' + rows.map(([i, t]) => '<div class="g"><i>' + i + '</i><span>' + t + '</span></div>').join('') + '<button id="guideOk">' + (first ? '시작하기!' : '닫기') + '</button>';
   g.style.display = 'block';
   document.getElementById('guideOk').onclick = () => { g.style.display = 'none'; LS.set('sobok.guide1', '1'); };
 }
+if (!LS.get('sobok.guide1')) showGuide(true);
+// 위쪽 버튼 줄 접기·펴기 (이 기기에서 마지막 상태를 기억해요)
+{ const btns = document.getElementById('btns'), bm = document.getElementById('bMenu');
+  const setFold = on => { btns.classList.toggle('fold', on); bm.textContent = on ? '☰ 메뉴' : '▲ 접기'; LS.set('sobok.menuFold', on ? '1' : ''); };
+  bm.onclick = () => setFold(!btns.classList.contains('fold'));
+  setFold(LS.get('sobok.menuFold') === '1'); }
+document.getElementById('bGuide').onclick = () => { const g = document.getElementById('guide'); if (g.style.display === 'block') g.style.display = 'none'; else showGuide(false); };
 // 3D 화면이 그려지지 않을 때(처음 켜는 순간 타이밍 문제 등) 게임이 스스로 다시 시도하고, 그래도 안 되면 '새로고침해 주세요' 안내를 맨 앞에 띄워요.
 // 평소에는 이 안내가 3D 화면 뒤에 숨어 있어서, 화면이 비어 있을 때만 보여요.
 { const hint = document.getElementById('reHint'); let empty = 0, lostAt = 0;
